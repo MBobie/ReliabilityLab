@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 
 INPUT_PATH = Path("results/comparison/representation_severity_summary.csv")
 OUTPUT_PATH = Path("results/comparison/representation_severity_auc.csv")
@@ -137,6 +138,28 @@ def main():
     print(summary.to_string(index=False))
     print(f"\nSaved severity AUC summary to: {OUTPUT_PATH}")
     print("These AUC values are descriptive summaries, not hypothesis tests.")
+
+
+
+    manifest = build_run_manifest(
+        experiment_name="posthoc_representation_severity_auc",
+        config={
+            "input": str(INPUT_PATH),
+            "auc": "normalized trapezoidal area over realized severity",
+            "metrics": ["accuracy", "normalized_retention"],
+            "clean_baseline_included": True,
+        },
+        dataset={"datasets": ["banking77", "clinc150", "hwu64"]},
+        model_name="word_tfidf_svm_vs_char_tfidf_svm",
+        extra={
+            "input_path": str(INPUT_PATH),
+            "output_path": str(OUTPUT_PATH),
+            "interpretation": "descriptive summary, not a hypothesis test",
+        },
+    )
+    manifest_path = OUTPUT_PATH.with_name("representation_severity_auc_manifest.json")
+    write_run_manifest(manifest, manifest_path)
+    print(f"Analysis manifest: {manifest_path}")
 
 
 if __name__ == "__main__":

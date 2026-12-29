@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 
 # Seed 42 in the original folder reused the baseline checkpoint; exclude it.
 TRAINING_SEEDS = [
@@ -891,6 +892,32 @@ def main() -> None:
     print(
         comparison_path
     )
+
+
+
+    manifest = build_run_manifest(
+        experiment_name="legacy_distilbert_multiseed_summary",
+        config={
+            "dataset": "banking77",
+            "model": "distilbert-base-uncased",
+            "perturbations": PERTURBATIONS,
+            "summary_status": "legacy; see independent-seed provenance audit",
+        },
+        dataset={"name": "BANKING77"},
+        model_name="distilbert-base-uncased",
+        extra={
+            "seed_level_path": str(seed_level_path),
+            "aggregate_path": str(aggregate_path),
+            "comparison_path": str(comparison_path),
+            "provenance_warning": (
+                "Do not interpret legacy seed-labelled folders as independent "
+                "training runs without checking reused_existing_model."
+            ),
+        },
+    )
+    manifest_path = OUTPUT_DIR / "distilbert_multiseed_analysis_manifest.json"
+    write_run_manifest(manifest, manifest_path)
+    print(f"Analysis manifest: {manifest_path}")
 
 
 if __name__ == "__main__":

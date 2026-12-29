@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 
 OLD_RUN_SEEDS = [123, 2026]
 NEW_RUN_SEEDS = [7, 42, 84]
@@ -327,6 +328,29 @@ def main():
     print(f"\nPer-seed table: {per_seed_path}")
     print(f"Aggregate table: {aggregate_path}")
     print(f"Training metadata: {metadata_path}")
+
+
+
+    manifest = build_run_manifest(
+        experiment_name="posthoc_distilbert_independent_seed_summary",
+        config={
+            "source_mode": args.source_mode,
+            "expected_training_seeds": [7, 42, 84, 123, 2026],
+            "dataset": "banking77",
+            "model": "distilbert-base-uncased",
+            "training_seed_unit": "independent fine-tuning run",
+        },
+        dataset={"name": "BANKING77", "n_training_seeds": len(training_metadata)},
+        model_name="distilbert-base-uncased",
+        extra={
+            "per_seed_path": str(per_seed_path),
+            "aggregate_path": str(aggregate_path),
+            "training_metadata_path": str(metadata_path),
+        },
+    )
+    summary_manifest_path = output_root / f"distilbert_{suffix}_summary_manifest.json"
+    write_run_manifest(manifest, summary_manifest_path)
+    print(f"Summary manifest: {summary_manifest_path}")
 
 
 if __name__ == "__main__":

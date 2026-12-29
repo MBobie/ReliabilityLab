@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy import stats
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 
 INPUT_PATH = Path("results/comparison/tfidf_classifier_paired_runs.csv")
 OUTPUT_PATH = Path("results/comparison/tfidf_classifier_inference_summary.csv")
@@ -144,6 +145,28 @@ def main():
         "\nInterpretation limit: inference is conditional on the fixed test sets "
         "and the ten matched perturbation realizations."
     )
+
+
+
+    manifest = build_run_manifest(
+        experiment_name="posthoc_tfidf_classifier_paired_inference",
+        config={
+            "datasets": DATASET_ORDER,
+            "perturbations": PERTURBATION_ORDER,
+            "matched_perturbation_seeds": EXPECTED_SEEDS,
+            "outcomes": ["absolute_accuracy", "normalized_retention"],
+            "multiplicity_correction": "Holm, separately by outcome",
+        },
+        dataset={"datasets": DATASET_ORDER},
+        model_name="tfidf_logreg_vs_tfidf_svm",
+        extra={
+            "input_path": str(INPUT_PATH),
+            "output_path": str(OUTPUT_PATH),
+        },
+    )
+    manifest_path = OUTPUT_PATH.with_name("tfidf_classifier_inference_manifest.json")
+    write_run_manifest(manifest, manifest_path)
+    print(f"Analysis manifest: {manifest_path}")
 
 
 if __name__ == "__main__":
