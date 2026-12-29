@@ -18,7 +18,7 @@ benchmark. It is not a checklist for VisionReliabilityLab.
 | Matched corruption study | Typo, character deletion and word deletion; ten matched perturbation seeds; requested severities 5%, 10%, 20%, 30% and 40%. |
 | Cross-dataset summaries | Clean performance, perturbed performance, retention and paired-run CSVs are present. |
 | Figures | LR-versus-SVM and word-versus-character figures, cross-dataset figures and severity figures are committed. |
-| Example-level uncertainty | Paired 5,000-resample example bootstraps are now present for both representation comparisons and LR-versus-SVM classifier comparisons at 20% and 40% severity. |
+| Example-level uncertainty | Main contains the representation bootstrap. The review branch adds the LR-versus-SVM paired 5,000-resample example bootstrap at 20% and 40% severity. |
 | Transformer replication | Three seed-labelled folders exist (42, 123 and 2026), but seed 42 reused the baseline checkpoint. Only seeds 123 and 2026 are verified independent fine-tuning runs. See `docs/DISTILBERT_SEED_AUDIT.md`. |
 | Manuscript groundwork | \`docs/PAPER_PLAN.md\` and \`docs/PAPER_RESULTS_DRAFT.md\` contain research questions, results and limitations. |
 | Citation and environment | \`CITATION.cff\`, \`pyproject.toml\`, \`.python-version\` and \`uv.lock\` are present. |
@@ -55,15 +55,29 @@ The branch \`analysis/classifier-inference-audit\` adds:
 - `src/reliabilitylab/metadata.py` and
   `docs/EXPERIMENT_RUN_MANIFEST.md`: shared run-manifest utilities; the
   baseline runner now writes a manifest.
-- `scripts/train_distilbert_independent_seeds.py`,
-  `scripts/summarize_distilbert_independent_runs.py` and
-  `docs/DISTILBERT_SEED_AUDIT.md`: independent-run training and provenance
-  checks for a five-seed summary.
+- `src/reliabilitylab/models/word_char_tfidf_svm.py` and registry updates:
+  hybrid word+character TF-IDF Linear SVM.
+- `scripts/run_hybrid_baseline_matrix.py` and
+  `.github/workflows/hybrid-baseline.yml`: paired word, character and hybrid
+  evaluation across all three datasets and the extended perturbation families.
+- `src/reliabilitylab/perturbations/text.py`: keyboard-neighbour,
+  repeated-character, punctuation-burst and case-control perturbations, with
+  deterministic severity-aware tests.
+- Example-level sign-flip permutation tests comparing hybrid and component
+  models, with Holm correction.
+- `scripts/evaluate_bitext_tagged_variation.py`,
+  `docs/BITEXT_TAGGED_VARIATION_PROTOCOL.md` and
+  `.github/workflows/bitext-tagged-variation.yml`: separate external
+  evaluation on tagged Bitext synthetic linguistic variation, including
+  duplicate and exact train/evaluation overlap filtering.
+- Expanded manifests in the legacy robustness, TF-IDF baseline, DistilBERT
+  seed and post-hoc comparison scripts.
 
-Tests have not been run in a local checkout, but GitHub Actions run #114 passed
-pytest and both statistical-output regeneration checks. Classical experiment
-workflow run #7 successfully executed the classifier bootstrap and calibration
-study and uploaded the full output artifact.
+The earlier GitHub Actions run #119 passed pytest and both statistical-output
+regeneration checks. The current branch also has new CI runs for the expanded
+test suite, hybrid matrix and Bitext evaluation; their final results are
+pending review. The classical experiment workflow run #7 completed the
+classifier bootstrap and calibration study.
 ## 3. Main results now supported
 
 ### Classifier effect: word TF-IDF held fixed
@@ -113,13 +127,13 @@ five-independent-seed summary.
 | High | LR-versus-SVM example-level paired bootstrap | Completed on all three datasets, both severities and ten matched perturbation seeds. Results are in `results/bootstrap/classifier_example_bootstrap_summary.csv` and `docs/CLASSIFIER_BOOTSTRAP_RESULTS.md`. |
 | High | Calibration | Completed on all three datasets with sigmoid calibration, a 90/10 training/calibration split and untouched test sets. Results are in `results/calibration/calibration_paper_summary.csv` and `docs/CALIBRATION_RESULTS.md`; full probabilities are in the workflow artifact. |
 | High | More neural training seeds | Only two of the three original seed-labelled runs are independent. The new runner adds seeds 7, 42 and 84; execute them to complete five verified independent runs. |
-| High | Compute tracking | Shared manifests now capture software, Git, hardware, timing, model parameter count and process peak RSS for new baseline and DistilBERT runs. Older experiment scripts still need to emit them consistently. |
-| Medium | Hybrid/neural baseline | A reproducible neural or hybrid baseline is not integrated into the three-dataset matrix. |
+| High | Compute tracking | Shared manifests are integrated into baseline, generic and legacy robustness, legacy TF-IDF baseline, legacy DistilBERT, hybrid and Bitext runners, plus post-hoc comparison scripts. Historical runs remain unverifiable retroactively. |
+| Medium | Hybrid/neural baseline | Hybrid word+character TF-IDF Linear SVM is integrated into a paired three-dataset matrix. Full workflow results are pending; it is a hybrid classical baseline, not a neural network. |
 | Medium | Second transformer | Only DistilBERT is present in the current transformer study. |
-| Medium | Stronger uncertainty analysis | Example-level bootstrap now covers both representation and classifier effects. A separate permutation analysis is still absent. |
-| Medium | Additional perturbations | The core cross-dataset study uses three lexical perturbations. Keyboard-neighbour, repeated-character, semantic-preserving and naturally noisy inputs remain untested. |
-| Medium | Experiment metadata | A shared run-manifest utility exists; integrate it into the remaining legacy experiment runners. |
-| Medium | Severity reporting | Descriptive AUC code, output and tests are added; CI run #114 passed both statistical-output regeneration checks. |
+| Medium | Stronger uncertainty analysis | Example-level bootstrap covers representation and classifier effects. Example-level paired sign-flip permutation tests are implemented for hybrid-versus-component comparisons; full matrix results and review are pending. |
+| Medium | Additional perturbations | Keyboard-neighbour, repeated-character, punctuation-burst and case-control generators are implemented and tested. The hybrid matrix evaluates them alongside the original three families; workflow results are pending. Semantic preservation is not assumed. Naturally collected noisy queries remain outstanding. |
+| Medium | Experiment metadata | Run manifests are integrated into baseline, robustness, legacy TF-IDF and DistilBERT runners, hybrid and Bitext experiments, and post-hoc comparison scripts. Historical runs cannot be retroactively assigned missing hardware/timing data. |
+| Medium | Severity reporting | Descriptive AUC code, output and tests are added; CI run #119 passed both statistical-output regeneration checks. |
 | Documentation | Manuscript correction | README and CHANGELOG are updated on the review branch. The earlier DistilBERT three-seed section in `docs/PAPER_RESULTS_DRAFT.md` is superseded by `docs/DISTILBERT_SEED_AUDIT.md` until the five-seed summary is generated. |
 | Release | Versioned release | \`CITATION.cff\` still identifies version 0.1.0 dated 17 August 2026. Update it only after the paper-ready configuration is frozen and an archived release is prepared. |
 
@@ -152,12 +166,17 @@ pushed or backed up.
 1. Train new DistilBERT seeds 7, 42 and 84, then run the five-seed validation
    script. This requires suitable local GPU or equivalent compute.
 2. Extend run manifests to the remaining legacy experiment scripts.
-3. Consider the hybrid baseline, second transformer and natural-noise tests
-   after the high-priority results are complete.
-4. Add calibration-metric example-level intervals or permutation tests if the
-   paper's target venue requires them.
-5. Refresh manuscript tables and figures from verified result files, then
-   freeze a versioned release.
+3. Review the hybrid three-dataset results and example-level permutation
+   comparisons when the workflow completes.
+4. Review the Bitext tagged synthetic-variation results; keep them separate
+   from naturally collected noisy-query claims.
+5. Find a genuinely naturally collected, intent-labelled noisy-query corpus.
+   Do not mislabel Bitext as natural: Bitext describes its data as synthetic.
+6. Evaluate a second transformer under a matched protocol if compute permits.
+7. Inspect semantic/label preservation for the new perturbations and consider
+   calibration-metric example-level intervals if required by the target venue.
+8. Refresh manuscript tables and figures from verified results, then freeze
+   the citation version and archived release.
 ## 7. Interpretation guardrails
 
 Do not claim that classical models or character TF-IDF are universally more
