@@ -78,7 +78,18 @@ settings. The five-run summary therefore validates seed independence and the
 recorded configuration, but it cannot prove byte-for-byte or code-path
 equivalence with the two legacy runs. If strict implementation parity is
 required for the final paper, rerun all five seeds with the new runner and
-summarize only those five new runs.
+use the summarizer's `--source-mode independent-only` option.
+
+
+For a strict same-runner five-seed analysis, execute:
+
+```bash
+uv run python scripts/train_distilbert_independent_seeds.py --seeds 7 42 84 123 2026
+uv run python scripts/summarize_distilbert_independent_runs.py --source-mode independent-only
+```
+
+This writes a separate `distilbert_independent_only_summary.csv` and does not
+mix the two legacy runs with the new training implementation.
 
 ## Reproducibility and compute notes
 
