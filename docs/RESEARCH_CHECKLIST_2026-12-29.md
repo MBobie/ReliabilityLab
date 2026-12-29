@@ -37,13 +37,29 @@ The branch \`analysis/classifier-inference-audit\` adds:
   AUC over realized severity, for both accuracy and accuracy retention.
 - \`results/comparison/representation_severity_auc.csv\` and
   \`docs/SEVERITY_AUC_AUDIT.md\`.
-- \`tests/test_perturbation_reproducibility.py\` and
-  \`tests/test_severity_auc.py\`: tests for deterministic corruption,
-  zero-severity identity, Holm adjustment and AUC integration.
+- `tests/test_perturbation_reproducibility.py`, `tests/test_severity_auc.py`,
+  `tests/test_calibration_metrics.py`, `tests/test_classifier_bootstrap_export.py`,
+  `tests/test_calibration_runner.py`, `tests/test_metadata.py` and
+  `tests/test_distilbert_training_runner.py`.
+- `.github/workflows/ci.yml`: locked Python 3.12 installation, pytest and
+  reproducible-output checks for the two statistical analysis tables.
+- `scripts/bootstrap_classifier_effect.py` and
+  `docs/CLASSIFIER_BOOTSTRAP_PROTOCOL.md`: paired LR-versus-SVM example-level
+  bootstrap and raw prediction export.
+- `src/reliabilitylab/metrics/calibration.py`,
+  `scripts/evaluate_calibration.py` and `docs/CALIBRATION_PROTOCOL.md`:
+  top-label ECE, multiclass Brier, NLL and leakage-safe calibration evaluation.
+- `src/reliabilitylab/metadata.py` and
+  `docs/EXPERIMENT_RUN_MANIFEST.md`: shared run-manifest utilities; the
+  baseline runner now writes a manifest.
+- `scripts/train_distilbert_independent_seeds.py`,
+  `scripts/summarize_distilbert_independent_runs.py` and
+  `docs/DISTILBERT_SEED_AUDIT.md`: independent-run training and provenance
+  checks for a five-seed summary.
 
-These new tests have been added to the branch but have **not yet been run in a
-local project checkout**.
-
+Tests have not yet been run in a local project checkout. A GitHub Actions
+workflow has been added and a draft PR opened to trigger it; its result is
+still pending.
 ## 3. Main results now supported
 
 ### Classifier effect: word TF-IDF held fixed
@@ -80,11 +96,12 @@ curves.
 
 ### DistilBERT replication
 
-Three training seeds reduce the risk that the BANKING77 result is due to one
-unusual fine-tuning run. This is still only three seeds, one dataset and one
-transformer configuration; the paper plan calls for at least five seeds for a
-stronger full-paper comparison.
-
+The original folders for seeds 42, 123 and 2026 are not three independent
+training runs: seed 42 reused the baseline checkpoint. Only seeds 123 and
+2026 are verified independent fine-tuning runs. Their corrected two-run
+descriptive summary is documented in `docs/DISTILBERT_SEED_AUDIT.md`.
+The new runner adds seeds 7, 42 and 84; run those before reporting a
+five-independent-seed summary.
 ## 4. Scientific work still outstanding
 
 | Priority | Item | What is missing |
@@ -128,18 +145,19 @@ pushed or backed up.
 
 ## 6. Recommended next sequence
 
-1. Review and run the tests on \`analysis/classifier-inference-audit\`; regenerate
-   both inference CSVs from their source scripts.
-2. Save per-example LR and SVM predictions for the matched corruption seeds,
-   then run a paired example-level bootstrap for classifier effects.
-3. Implement and validate calibration metrics using held-out probabilities;
-   keep temperature fitting separate from final test evaluation.
-4. Standardize experiment metadata and compute logging.
-5. Increase DistilBERT to at least five training seeds and decide whether the
-   hybrid and second-transformer experiments are feasible.
-6. Refresh README, CHANGELOG, manuscript tables and figures from the verified
-   result files; then freeze a versioned release.
-
+1. Obtain a successful CI run for the branch; confirm pytest and both
+   statistical-output regeneration checks pass.
+2. Execute `scripts/bootstrap_classifier_effect.py` and review the paired
+   example-level LR-versus-SVM intervals.
+3. Execute `scripts/evaluate_calibration.py`; review probability archives,
+   ECE, Brier, NLL and confidence-under-corruption results.
+4. Train new DistilBERT seeds 7, 42 and 84, then run the five-seed validation
+   script. This requires suitable local GPU or equivalent compute.
+5. Extend run manifests to the remaining legacy experiment scripts.
+6. Consider the hybrid baseline, second transformer and natural-noise tests
+   after the high-priority results are complete.
+7. Refresh manuscript tables and figures from verified result files, then
+   freeze a versioned release.
 ## 7. Interpretation guardrails
 
 Do not claim that classical models or character TF-IDF are universally more
