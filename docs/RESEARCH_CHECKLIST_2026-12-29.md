@@ -60,7 +60,7 @@ The branch \`analysis/classifier-inference-audit\` adds:
   `docs/DISTILBERT_SEED_AUDIT.md`: independent-run training and provenance
   checks for a five-seed summary.
 
-Tests have not been run in a local checkout, but GitHub Actions run #68 passed
+Tests have not been run in a local checkout, but GitHub Actions run #114 passed
 pytest and both statistical-output regeneration checks. Classical experiment
 workflow run #7 successfully executed the classifier bootstrap and calibration
 study and uploaded the full output artifact.
@@ -119,7 +119,7 @@ five-independent-seed summary.
 | Medium | Stronger uncertainty analysis | Example-level bootstrap now covers both representation and classifier effects. A separate permutation analysis is still absent. |
 | Medium | Additional perturbations | The core cross-dataset study uses three lexical perturbations. Keyboard-neighbour, repeated-character, semantic-preserving and naturally noisy inputs remain untested. |
 | Medium | Experiment metadata | A shared run-manifest utility exists; integrate it into the remaining legacy experiment runners. |
-| Medium | Severity reporting | Descriptive AUC code, output and tests are added; CI run #68 passed both statistical-output regeneration checks. |
+| Medium | Severity reporting | Descriptive AUC code, output and tests are added; CI run #114 passed both statistical-output regeneration checks. |
 | Documentation | Manuscript correction | README and CHANGELOG are updated on the review branch. The earlier DistilBERT three-seed section in `docs/PAPER_RESULTS_DRAFT.md` is superseded by `docs/DISTILBERT_SEED_AUDIT.md` until the five-seed summary is generated. |
 | Release | Versioned release | \`CITATION.cff\` still identifies version 0.1.0 dated 17 August 2026. Update it only after the paper-ready configuration is frozen and an archived release is prepared. |
 
