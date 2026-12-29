@@ -89,3 +89,8 @@ uv run python scripts/run_minilm_frozen_baseline.py
 ```
 
 The workflow is `.github/workflows/minilm-frozen-baseline.yml`.
+
+
+## Independent rerun verification (29 December 2026)
+
+A second successful CPU workflow, [run #25](https://github.com/MBobie/ReliabilityLab/actions/runs/52502083245), completed the same matrix and uploaded artifact `reliabilitylab-minilm-frozen-baseline` (artifact ID `18138094837`). The artifact was downloaded and inspected: it contains 12 model/dataset manifests, the clean summary, the 36-row condition summary, paired seed-level comparisons, 5,000-resample example-level permutation results and paired run records. All nine dataset-by-perturbation conditions contain ten matched seeds. The aggregate means reproduce the results above (MiniLM corrupted accuracy 80.37%, retention 86.49%; character SVM 83.71% / 93.09%; hybrid SVM 83.61% / 92.46%). This confirms the earlier run #17 result at the reported aggregate level. The duplicate workflow run #28 was cancelled when a newer review-branch commit superseded it; it is not an experiment failure and is not needed as a successful replication.
