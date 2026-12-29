@@ -7,6 +7,7 @@ components.
 """
 
 import argparse
+import hashlib
 import time
 from pathlib import Path
 
@@ -37,6 +38,47 @@ PERTURBATIONS = [
 ]
 SEEDS = [1, 7, 21, 42, 84, 123, 256, 512, 1024, 2026]
 SEVERITIES = [0.20, 0.40]
+N_PERMUTATIONS = 5000
+
+
+def paired_sign_flip_permutation(values, n_permutations= N_PERMUTATIONS, seed=2026):
+    """Two-sided paired sign-flip permutation test over independent examples."""
+    values = np.asarray(values, dtype=float)
+    if values.ndim != 1 or not np.isfinite(values).all():
+        raise ValueError("Permutation values must be a finite one-dimensional array.")
+    if len(values) < 2:
+        raise ValueError("At least two paired examples are required.")
+    observed = float(np.mean(values))
+    nonzero = values[values != 0.0]
+    if len(nonzero) == 0:
+        return {
+            "observed_difference": observed,
+            "n_examples": len(values),
+            "n_nonzero_pairs": 0,
+            "n_permutations": n_permutations,
+            "p_raw": 1.0,
+        }
+    rng = np.random.default_rng(seed)
+    signs = rng.integers(
+        0, 2, size=(n_permutations, len(nonzero)), dtype=np.int8
+    ).astype(np.float32) * 2.0 - 1.0
+    permuted = (signs * nonzero.astype(np.float32)).sum(axis=1) / len(values)
+    p_value = (
+        1 + int(np.count_nonzero(np.abs(permuted) >= abs(observed)))
+    ) / (n_permutations + 1)
+    return {
+        "observed_difference": observed,
+        "n_examples": len(values),
+        "n_nonzero_pairs": len(nonzero),
+        "n_permutations": n_permutations,
+        "p_raw": float(p_value),
+    }
+
+
+def stable_permutation_seed(*parts):
+    """Create a process-independent integer seed from condition identifiers."""
+    payload = "|".join(str(part) for part in parts).encode("utf-8")
+    return int.from_bytes(hashlib.sha256(payload).digest()[:4], "big")
 
 
 def parse_args():
@@ -99,6 +141,7 @@ def run_experiment(args):
     args.output_dir.mkdir(parents=True, exist_ok=True)
     raw_rows = []
     manifest_paths = []
+    permutation_rows = []
 
     for dataset_name in args.datasets:
         print(f"\n{'=' * 78}\nDATASET: {dataset_name}\n{'=' * 78}")
@@ -161,12 +204,16 @@ def run_experiment(args):
                         seed=seed,
                         return_stats=True,
                     )
+                    condition_correctness = {}
                     for model_name, model in fitted.items():
                         start = time.perf_counter()
                         predictions = model.predict(corrupted)
                         elapsed = time.perf_counter() - start
                         inference_totals[model_name] += elapsed
                         inference_examples[model_name] += len(corrupted)
+                        condition_correctness[model_name] = (
+                            np.asarray(predictions) == labels
+                        )
                         metrics = classification_metrics(labels, predictions)
                         accuracy = float(metrics["accuracy"])
                         clean_accuracy = clean[model_name]["accuracy"]
@@ -193,6 +240,44 @@ def run_experiment(args):
                         f"  {perturbation:18s} severity={severity:.2f} seed={seed:4d} "
                         f"realized={corruption_stats['realized_severity']:.3f}"
                     )
+                    if "correctness_by_condition" not in locals():
+                        correctness_by_condition = {}
+                    condition_key = (perturbation, severity)
+                    correctness_by_condition.setdefault(condition_key, {}).setdefault(
+                        model_name, []
+                    )
+                    for model_name, correct in condition_correctness.items():
+                        correctness_by_condition[condition_key][model_name].append(
+                            correct
+                        )
+
+                # Average each example's correctness across matched corruption
+                # seeds before sign-flip permutation. This preserves the
+                # example as the resampling unit and avoids treating repeated
+                # corruption realizations of one example as independent.
+                condition_key = (perturbation, severity)
+                per_model = correctness_by_condition.pop(condition_key)
+                mean_correctness = {
+                    name: np.mean(np.stack(values, axis=0), axis=0)
+                    for name, values in per_model.items()
+                }
+                hybrid_correct = mean_correctness["word_char_tfidf_svm"]
+                for comparator in ("tfidf_svm", "char_tfidf_svm"):
+                    difference = hybrid_correct - mean_correctness[comparator]
+                    permutation = paired_sign_flip_permutation(
+                        difference,
+                        n_permutations=N_PERMUTATIONS,
+                        seed=stable_permutation_seed(
+                            dataset_name, perturbation, severity, comparator
+                        ),
+                    )
+                    permutation_rows.append({
+                        "dataset": dataset_name,
+                        "perturbation": perturbation,
+                        "requested_severity": severity,
+                        "comparison": f"hybrid_minus_{comparator}",
+                        **permutation,
+                    })
 
         # One manifest per fitted model and dataset.
         for model_name, model in fitted.items():
@@ -310,13 +395,23 @@ def run_experiment(args):
     comparison_path = args.output_dir / "hybrid_paired_comparisons.csv"
     comparisons.to_csv(comparison_path, index=False)
 
+    permutations = pd.DataFrame(permutation_rows)
+    permutations["p_holm"] = np.nan
+    for _, indices in permutations.groupby("comparison").groups.items():
+        permutations.loc[indices, "p_holm"] = holm_adjust(
+            permutations.loc[indices, "p_raw"].to_numpy()
+        )
+    permutation_path = args.output_dir / "hybrid_example_level_permutation.csv"
+    permutations.to_csv(permutation_path, index=False)
+
     print(f"\nRaw paired runs: {raw_path}")
     print(f"Summary: {summary_path}")
     print(f"Paired model comparisons: {comparison_path}")
+    print(f"Example-level permutation tests: {permutation_path}")
     print("Run manifests:")
     for path in manifest_paths:
         print(f"  {path}")
-    return raw, summary, comparisons
+    return raw, summary, comparisons, permutations
 
 
 def main():
