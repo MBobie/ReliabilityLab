@@ -1,12 +1,12 @@
-"""Summarize DistilBERT variability across training and perturbation seeds."""
+"""Summarize verified independent DistilBERT runs across training and perturbation seeds."""
 
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+# Seed 42 in the original folder reused the baseline checkpoint; exclude it.
 TRAINING_SEEDS = [
-    42,
     123,
     2026,
 ]
@@ -56,9 +56,27 @@ def load_seed_runs(
             f"{path}"
         )
 
-    return pd.read_csv(
-        path
-    )
+    training_info_path = path.with_name("training_info.csv")
+    if not training_info_path.exists():
+        raise FileNotFoundError(
+            f"Missing training provenance for seed {seed}: "
+            f"{training_info_path}"
+        )
+    training_info = pd.read_csv(training_info_path)
+    if len(training_info) != 1:
+        raise ValueError(
+            f"Expected one training-info row for seed {seed}."
+        )
+    reused = str(
+        training_info.iloc[0]["reused_existing_model"]
+    ).strip().lower()
+    if reused in {"true", "1"}:
+        raise ValueError(
+            f"Seed {seed} reused an existing checkpoint and must not be "
+            "counted as an independent training run."
+        )
+
+    return pd.read_csv(path)
 
 
 def sample_std(
