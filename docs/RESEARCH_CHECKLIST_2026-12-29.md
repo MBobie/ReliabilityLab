@@ -220,3 +220,33 @@ remaining work is GPU DistilBERT replication, a contributor-held-out
 raw-versus-normalized external evaluation, and human semantic/label-
 preservation review of synthetic perturbations. A genuinely spontaneous
 typed-query corpus and the final citation/release freeze remain outstanding.
+
+
+## 9. Follow-up verification and NLU benchmark implementation
+
+Follow-up audit: 29 December 2026, after the initial snapshot above.
+
+- Frozen MiniLM workflow run #25 subsequently completed successfully on the
+  review branch. The earlier statement that it was still running is superseded.
+- Current review branch remains isolated from `main`; the last verified
+  comparison before this follow-up showed 156 commits ahead and 0 behind.
+- Added `scripts/evaluate_nlu_evaluation_data.py`, a separate five-fold
+  contributor-held-out benchmark using `userid` groups and paired
+  `answer` / `answer_normalised` conditions.
+- Added `tests/test_nlu_evaluation_data.py`,
+  `.github/workflows/nlu-evaluation-data.yml` and
+  `docs/NLU_EVALUATION_DATA_PROTOCOL.md`.
+- The benchmark uses the source's semicolon delimiter, excludes
+  `IRR_` rows and missing required text/label/group fields, uses
+  `scenario::intent` labels, filters exact raw/normalized train-test
+  text overlap on a common paired test set, and reports repeated prompt
+  overlap and label coverage.
+- The NLU benchmark workflow has been created and is queued. Its results
+  are **not yet available**; do not report this external evaluation as
+  completed until the workflow passes and its output artifacts are inspected.
+- DistilBERT independent seeds 7, 42 and 84 still require a suitable GPU.
+  Human semantic/intent-preservation review and a compatible spontaneous
+  typed-query corpus remain unresolved. Local Git pack cleanup remains
+  unverified because the local clone is not accessible through GitHub.
+- Do not freeze the release or merge PR #1 until these scientific limitations
+  are addressed or explicitly accepted in a paper-ready scope decision.
