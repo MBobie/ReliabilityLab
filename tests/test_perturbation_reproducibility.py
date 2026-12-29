@@ -119,8 +119,8 @@ def test_extended_perturbations_preserve_inputs_at_zero_severity(perturbation):
 @pytest.mark.parametrize(
     ("perturbation", "expected_eligible"),
     [
-        ("keyboard_neighbor", 6),
-        ("char_repeat", 6),
+        ("keyboard_neighbor", 9),
+        ("char_repeat", 9),
         ("punctuation", 3),
         ("case", 3),
     ],
