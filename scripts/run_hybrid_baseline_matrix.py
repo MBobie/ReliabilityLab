@@ -196,6 +196,7 @@ def run_experiment(args):
         # Generate each corrupted test set once and share it across models.
         for perturbation in args.perturbations:
             for severity in args.severities:
+                correctness_by_model = {name: [] for name in args.models}
                 for seed in args.seeds:
                     corrupted, corruption_stats = perturb_texts_probabilistic(
                         texts=dataset.test_texts,
@@ -204,15 +205,15 @@ def run_experiment(args):
                         seed=seed,
                         return_stats=True,
                     )
-                    condition_correctness = {}
                     for model_name, model in fitted.items():
                         start = time.perf_counter()
                         predictions = model.predict(corrupted)
                         elapsed = time.perf_counter() - start
                         inference_totals[model_name] += elapsed
                         inference_examples[model_name] += len(corrupted)
-                        condition_correctness[model_name] = (
-                            np.asarray(predictions) == labels
+                        predictions = np.asarray(predictions)
+                        correctness_by_model[model_name].append(
+                            predictions == labels
                         )
                         metrics = classification_metrics(labels, predictions)
                         accuracy = float(metrics["accuracy"])
@@ -240,26 +241,14 @@ def run_experiment(args):
                         f"  {perturbation:18s} severity={severity:.2f} seed={seed:4d} "
                         f"realized={corruption_stats['realized_severity']:.3f}"
                     )
-                    if "correctness_by_condition" not in locals():
-                        correctness_by_condition = {}
-                    condition_key = (perturbation, severity)
-                    correctness_by_condition.setdefault(condition_key, {}).setdefault(
-                        model_name, []
-                    )
-                    for model_name, correct in condition_correctness.items():
-                        correctness_by_condition[condition_key][model_name].append(
-                            correct
-                        )
 
                 # Average each example's correctness across matched corruption
                 # seeds before sign-flip permutation. This preserves the
                 # example as the resampling unit and avoids treating repeated
                 # corruption realizations of one example as independent.
-                condition_key = (perturbation, severity)
-                per_model = correctness_by_condition.pop(condition_key)
                 mean_correctness = {
                     name: np.mean(np.stack(values, axis=0), axis=0)
-                    for name, values in per_model.items()
+                    for name, values in correctness_by_model.items()
                 }
                 hybrid_correct = mean_correctness["word_char_tfidf_svm"]
                 for comparator in ("tfidf_svm", "char_tfidf_svm"):
