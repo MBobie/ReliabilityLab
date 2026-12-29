@@ -7,7 +7,6 @@ components.
 """
 
 import argparse
-import hashlib
 import time
 from pathlib import Path
 
@@ -18,6 +17,12 @@ from scipy import stats
 from reliabilitylab.data import available_datasets, load_intent_dataset
 from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 from reliabilitylab.metrics import classification_metrics
+from reliabilitylab.metrics.inference import (
+    holm_adjust,
+    paired_sign_flip_permutation,
+    stable_permutation_seed,
+    summarize_difference,
+)
 from reliabilitylab.models import available_models, build_model
 from reliabilitylab.perturbations import perturb_texts_probabilistic
 from scripts.analyze_classifier_paired_statistics import (
@@ -39,46 +44,6 @@ PERTURBATIONS = [
 SEEDS = [1, 7, 21, 42, 84, 123, 256, 512, 1024, 2026]
 SEVERITIES = [0.20, 0.40]
 N_PERMUTATIONS = 5000
-
-
-def paired_sign_flip_permutation(values, n_permutations= N_PERMUTATIONS, seed=2026):
-    """Two-sided paired sign-flip permutation test over independent examples."""
-    values = np.asarray(values, dtype=float)
-    if values.ndim != 1 or not np.isfinite(values).all():
-        raise ValueError("Permutation values must be a finite one-dimensional array.")
-    if len(values) < 2:
-        raise ValueError("At least two paired examples are required.")
-    observed = float(np.mean(values))
-    nonzero = values[values != 0.0]
-    if len(nonzero) == 0:
-        return {
-            "observed_difference": observed,
-            "n_examples": len(values),
-            "n_nonzero_pairs": 0,
-            "n_permutations": n_permutations,
-            "p_raw": 1.0,
-        }
-    rng = np.random.default_rng(seed)
-    signs = rng.integers(
-        0, 2, size=(n_permutations, len(nonzero)), dtype=np.int8
-    ).astype(np.float32) * 2.0 - 1.0
-    permuted = (signs * nonzero.astype(np.float32)).sum(axis=1) / len(values)
-    p_value = (
-        1 + int(np.count_nonzero(np.abs(permuted) >= abs(observed)))
-    ) / (n_permutations + 1)
-    return {
-        "observed_difference": observed,
-        "n_examples": len(values),
-        "n_nonzero_pairs": len(nonzero),
-        "n_permutations": n_permutations,
-        "p_raw": float(p_value),
-    }
-
-
-def stable_permutation_seed(*parts):
-    """Create a process-independent integer seed from condition identifiers."""
-    payload = "|".join(str(part) for part in parts).encode("utf-8")
-    return int.from_bytes(hashlib.sha256(payload).digest()[:4], "big")
 
 
 def parse_args():

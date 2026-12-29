@@ -21,6 +21,11 @@ from reliabilitylab.metrics.bootstrap import (
     paired_example_bootstrap,
 )
 from reliabilitylab.metadata import build_run_manifest, write_run_manifest
+from reliabilitylab.metrics.inference import (
+    holm_adjust,
+    paired_sign_flip_permutation,
+    stable_permutation_seed,
+)
 from reliabilitylab.models.registry import (
     build_model,
 )
@@ -48,6 +53,7 @@ PERTURBATION_SEEDS = [
 ]
 LR_MODEL = "tfidf_logreg"
 SVM_MODEL = "tfidf_svm"
+N_PERMUTATIONS = 5000
 
 
 def parse_args():
@@ -221,6 +227,18 @@ def evaluate_condition(
     lr_example_score = np.vstack(seed_correctness[LR_MODEL]).mean(axis=0)
     svm_example_score = np.vstack(seed_correctness[SVM_MODEL]).mean(axis=0)
 
+    example_level_permutation = paired_sign_flip_permutation(
+        svm_example_score - lr_example_score,
+        n_permutations=N_PERMUTATIONS,
+        seed=stable_permutation_seed(
+            dataset_name,
+            perturbation,
+            severity,
+            "svm_minus_lr",
+            bootstrap_seed,
+        ),
+    )
+
     bootstrap = paired_example_bootstrap(
         clean_a=clean_correct[LR_MODEL],
         clean_b=clean_correct[SVM_MODEL],
@@ -257,6 +275,18 @@ def evaluate_condition(
         ),
         "bootstrap_fraction_retention_difference_gt_zero": (
             bootstrap["bootstrap_fraction_retention_difference_gt_zero"]
+        ),
+        "example_level_permutation_mean_difference": (
+            example_level_permutation["observed_difference"]
+        ),
+        "example_level_permutation_n_nonzero_pairs": (
+            example_level_permutation["n_nonzero_pairs"]
+        ),
+        "example_level_permutation_n_permutations": (
+            example_level_permutation["n_permutations"]
+        ),
+        "example_level_permutation_p_raw": (
+            example_level_permutation["p_raw"]
         ),
     }
 
@@ -362,6 +392,9 @@ def main():
         print(f"Saved raw per-example predictions: {prediction_path}")
 
     summary = pd.DataFrame(summary_rows)
+    summary["example_level_permutation_p_holm"] = holm_adjust(
+        summary["example_level_permutation_p_raw"].to_numpy()
+    )
     example_results = pd.concat(example_frames, ignore_index=True)
 
     summary_path = args.output_dir / "classifier_example_bootstrap_summary.csv"
@@ -414,6 +447,11 @@ def main():
             "perturbation_seeds": PERTURBATION_SEEDS,
             "bootstrap_resamples": args.n_bootstrap,
             "bootstrap_seed": args.bootstrap_seed,
+            "example_level_permutation": "paired sign-flip over test examples",
+            "example_level_permutation_resamples": N_PERMUTATIONS,
+            "example_level_permutation_holm_family": (
+                "all dataset × perturbation × severity conditions"
+            ),
             "resampling_unit": "test example",
             "perturbed_correctness": "mean across matched perturbation seeds",
             "confidence_level": 0.95,

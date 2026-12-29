@@ -131,6 +131,7 @@ def predict_in_batches(model, texts, batch_size):
 
 def evaluate_tag_subsets(frame, predictions, dataset_name, model_name, training_mode):
     """Calculate overall, error-tagged and lexical-variation subset metrics."""
+    predictions = np.asarray(predictions)
     tags = frame["tags"].astype(str)
     masks = {
         "all_deduplicated": np.ones(len(frame), dtype=bool),

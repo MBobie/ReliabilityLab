@@ -76,3 +76,20 @@ trained model pair and the selected ten perturbation realizations. They do not
 quantify training-seed variability, uncertainty from drawing a new dataset,
 or uncertainty over alternative corruption generators. Report these results
 alongside, not instead of, the matched perturbation-seed analysis.
+
+
+## Example-level permutation inference
+
+The current runner additionally performs a two-sided paired sign-flip
+permutation test for the SVM-minus-Logistic-Regression difference in
+per-example correctness. For each test example, correctness is first averaged
+over the ten matched corruption seeds; the sign-flip test then treats the
+original test example as the exchangeable unit. It uses 5,000 Monte Carlo
+permutations and a deterministic condition-specific seed.
+
+Raw permutation p-values are Holm-adjusted across the 18 pre-specified
+dataset × perturbation × severity conditions. The bootstrap confidence
+intervals and permutation p-values answer complementary questions: the former
+quantify the paired effect-size uncertainty over examples, while the latter
+test the null of no mean paired correctness difference. Both are conditional
+on the fitted model pair and the selected corruption realizations.
