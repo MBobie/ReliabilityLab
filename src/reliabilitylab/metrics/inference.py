@@ -46,8 +46,12 @@ def summarize_difference(
     sd = float(values.std(ddof=1))
     critical = float(stats.t.ppf((1.0 + confidence) / 2.0, df=n - 1))
     half_width = critical * sd / np.sqrt(n)
-    if sd == 0.0:
-        p_raw = 1.0 if mean == 0.0 else 0.0
+    if np.isclose(sd, 0.0, atol=1e-12, rtol=1e-9):
+        p_raw = (
+            1.0
+            if np.isclose(mean, 0.0, atol=1e-12, rtol=1e-9)
+            else 0.0
+        )
     else:
         p_raw = float(stats.ttest_1samp(values, popmean=0.0).pvalue)
     return {

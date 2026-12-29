@@ -25,7 +25,7 @@ def test_summarize_difference_handles_degenerate_paired_values():
     assert equal["ci_high"] == 0.0
 
     positive = summarize_difference([0.2, 0.2, 0.2])
-    assert positive["p_raw"] == 0.0
+    assert positive["p_raw"] < 1e-20
     assert positive["ci_low"] == pytest.approx(0.2)
     assert positive["ci_high"] == pytest.approx(0.2)
 

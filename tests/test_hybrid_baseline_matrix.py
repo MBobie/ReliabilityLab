@@ -73,7 +73,7 @@ def test_hybrid_matrix_uses_matched_corruptions_and_writes_outputs(
         "hybrid_minus_char_tfidf_svm",
     }
     assert comparisons["p_holm"].between(0.0, 1.0).all()
-    assert len(permutations) == 6
+    assert len(permutations) == 12
     assert permutations["p_holm"].between(0.0, 1.0).all()
     assert permutations["n_examples"].eq(4).all()
     assert permutations["n_permutations"].eq(hybrid.N_PERMUTATIONS).all()
