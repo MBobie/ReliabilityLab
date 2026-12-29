@@ -6,6 +6,7 @@ and exact normalized train/evaluation overlaps are removed before scoring.
 """
 
 import argparse
+import json
 import time
 from pathlib import Path
 
@@ -77,7 +78,7 @@ def collapse_tagged_rows(frame, source_name, drop_conflicts):
     }
 
 
-def prepare_bitext_data(train_frame, evaluation_frame):
+def prepare_bitext_data(train_frame, evaluation_frame, expected_intents=27):
     """Deduplicate data, remove ambiguous labels and prevent exact-text leakage."""
     train, train_stats = collapse_tagged_rows(
         train_frame, "Bitext training data", drop_conflicts=False
@@ -90,9 +91,9 @@ def prepare_bitext_data(train_frame, evaluation_frame):
     overlap_count = int(overlap_mask.sum())
     evaluation = evaluation.loc[~overlap_mask].reset_index(drop=True)
 
-    if train["intent"].nunique() != 27:
+    if expected_intents is not None and train["intent"].nunique() != expected_intents:
         raise ValueError(
-            "Expected all 27 Bitext intents in the deduplicated training split; "
+            f"Expected {expected_intents} training intents after deduplication; "
             f"found {train['intent'].nunique()}."
         )
     missing_classes = sorted(set(evaluation["intent"]) - set(train["intent"]))
@@ -158,6 +159,26 @@ def evaluate_tag_subsets(frame, predictions, dataset_name, model_name, training_
             "macro_f1": float(metrics["macro_f1"]),
         })
     return rows
+
+
+def tag_subset_counts(frame):
+    """Return overlapping subset counts without running a classifier."""
+    tags = frame["tags"].astype(str)
+    masks = {
+        "all_deduplicated": np.ones(len(frame), dtype=bool),
+        "Z_error_or_typo_tagged": tags.str.contains("Z").to_numpy(),
+        "without_Z_tag": (~tags.str.contains("Z")).to_numpy(),
+        "L_lexical_variation_tagged": tags.str.contains("L").to_numpy(),
+        "without_L_tag": (~tags.str.contains("L")).to_numpy(),
+        "Z_and_L_tagged": (
+            tags.str.contains("Z") & tags.str.contains("L")
+        ).to_numpy(),
+    }
+    return {
+        name: int(mask.sum())
+        for name, mask in masks.items()
+        if mask.any()
+    }
 
 
 def parse_args():
@@ -304,21 +325,12 @@ def run_experiment(args):
         "data_preparation": data_stats,
         "clean_only_training_examples": int(len(train_clean)),
         "all_training_examples": int(len(train_all)),
-        "evaluation_subset_counts": {
-            row["evaluation_subset"]: row["n_examples"]
-            for row in evaluate_tag_subsets(
-                evaluation,
-                np.zeros(len(evaluation), dtype=object),
-                "bitext_customer_service_tagged",
-                "not_evaluated",
-                "provenance_only",
-            )
-        },
+        "evaluation_subset_counts": tag_subset_counts(evaluation),
         "manifests": manifest_paths,
     }
     provenance_path = args.output_dir / "bitext_data_provenance.json"
     provenance_path.write_text(
-        pd.Series(provenance).to_json(indent=2),
+        json.dumps(provenance, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
     print(f"\nSummary: {summary_path}")
