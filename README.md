@@ -176,11 +176,15 @@ transcripts tied at 99.66% accuracy for all model/source combinations. This
 null result is inconclusive and does not establish acoustic robustness. See
 `docs/HARPER_VALLEY_ASR_RESULTS.md`.
 
-A frozen MiniLM-L6-v2 sentence-embedding baseline has been added as a second
-pretrained transformer representation. It is not fine-tuned. Its three-dataset
-CPU matrix was cancelled during an earlier PR update before summary tables
-were written; a non-cancelling rerun is pending. Do not cite MiniLM results
-until that run completes and its output is inspected.
+A frozen MiniLM-L6-v2 sentence-embedding baseline has been evaluated as a
+second pretrained transformer representation. It is not fine-tuned. Across
+the three datasets it achieved 92.91% mean clean accuracy, above the classical
+baselines, but averaged 80.37% accuracy and 86.49% retention under 20%
+corruption. Character and hybrid TF-IDF SVMs averaged 83.71% and 83.61%
+corrupted accuracy, with higher retention. This is a clean-performance versus
+corruption-retention trade-off, not evidence that transformers are universally
+less robust. See `docs/MINILM_FROZEN_BASELINE_RESULTS.md` and the completed
+[MiniLM workflow run #17](https://github.com/MBobie/ReliabilityLab/actions/runs/52480914413).
 
 ### Extended hybrid and tagged-variation experiments
 
@@ -213,8 +217,12 @@ ReliabilityLab separates:
 - **Uncertainty:** paired intervals, example-level bootstrap and
   example-level permutation analyses.
 - **Calibration:** the leakage-safe calibration evaluation has been executed
-  on all three datasets. The SVM has lower top-label ECE and multiclass Brier
-  scores in all evaluated conditions; see `docs/CALIBRATION_RESULTS.md`.
+  on all three datasets. SVM has lower top-label ECE and multiclass Brier
+  scores in all 21 conditions. A paired example-level bootstrap found 95%
+  intervals favouring SVM in 21/21 ECE and Brier comparisons, while incorrect-
+  prediction confidence remained higher in 21/21 comparisons. See
+  `docs/CALIBRATION_RESULTS.md` and
+  `docs/CALIBRATION_BOOTSTRAP_RESULTS.md`.
 - **Computational cost:** run manifests capture package versions, Git SHA,
   hardware, timing, model parameter count and process memory for baseline,
   robustness, DistilBERT, hybrid and external tagged-variation experiments.
@@ -327,7 +335,9 @@ three lexical corruption families and the evaluated model configurations.
 The following work remains before a stronger full empirical paper:
 
 - execute the three additional independent DistilBERT seeds (GPU required) and validate the five-seed summary;
-- evaluate a second transformer architecture under a matched protocol;
+- evaluate a second transformer architecture under a matched protocol; (the
+  frozen MiniLM baseline is complete, but another encoder or fine-tuned
+  transformer remains a distinct experiment);
 - locate a naturally collected, intent-labelled noisy-query corpus; the Bitext external set is synthetic and must not be presented as natural data;
 - inspect representative examples and label preservation for the new synthetic perturbations;
 - extend permutation/bootstrap inference to any further pre-specified model comparisons;
