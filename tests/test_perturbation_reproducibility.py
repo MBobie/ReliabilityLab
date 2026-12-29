@@ -71,3 +71,73 @@ def test_holm_adjustment_rejects_invalid_p_values():
         holm_adjust([0.01, np.nan])
     with pytest.raises(ValueError):
         holm_adjust([0.01, 1.2])
+
+
+@pytest.mark.parametrize(
+    "perturbation",
+    ["keyboard_neighbor", "char_repeat", "punctuation", "case"],
+)
+def test_extended_perturbations_are_reproducible(perturbation):
+    texts = ["hello world", "transfer money now", "check my account balance"]
+    first, first_stats = perturb_texts_probabilistic(
+        texts,
+        perturbation=perturbation,
+        severity=0.5,
+        seed=2026,
+        return_stats=True,
+    )
+    second, second_stats = perturb_texts_probabilistic(
+        texts,
+        perturbation=perturbation,
+        severity=0.5,
+        seed=2026,
+        return_stats=True,
+    )
+    assert first == second
+    assert first_stats == second_stats
+    assert 0.0 <= first_stats["realized_severity"] <= 1.0
+
+
+@pytest.mark.parametrize(
+    "perturbation",
+    ["keyboard_neighbor", "char_repeat", "punctuation", "case"],
+)
+def test_extended_perturbations_preserve_inputs_at_zero_severity(perturbation):
+    texts = ["hello world", "transfer money now", "check my account balance"]
+    outputs, stats = perturb_texts_probabilistic(
+        texts,
+        perturbation=perturbation,
+        severity=0.0,
+        seed=42,
+        return_stats=True,
+    )
+    assert outputs == texts
+    assert stats["affected_units"] == 0
+    assert stats["realized_severity"] == 0.0
+
+
+@pytest.mark.parametrize(
+    ("perturbation", "expected_eligible"),
+    [
+        ("keyboard_neighbor", 6),
+        ("char_repeat", 6),
+        ("punctuation", 3),
+        ("case", 3),
+    ],
+)
+def test_extended_perturbations_affect_all_eligible_units_at_full_severity(
+    perturbation,
+    expected_eligible,
+):
+    texts = ["hello world", "transfer money now", "check my account balance"]
+    outputs, stats = perturb_texts_probabilistic(
+        texts,
+        perturbation=perturbation,
+        severity=1.0,
+        seed=7,
+        return_stats=True,
+    )
+    assert stats["eligible_units"] == expected_eligible
+    assert stats["affected_units"] == expected_eligible
+    assert stats["realized_severity"] == 1.0
+    assert outputs != texts
