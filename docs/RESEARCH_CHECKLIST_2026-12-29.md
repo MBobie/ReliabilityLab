@@ -250,3 +250,26 @@ Follow-up audit: 29 December 2026, after the initial snapshot above.
   unverified because the local clone is not accessible through GitHub.
 - Do not freeze the release or merge PR #1 until these scientific limitations
   are addressed or explicitly accepted in a paper-ready scope decision.
+
+
+## 10. NLU external benchmark: verified workflow and artifact review
+
+Follow-up: 29 December 2026, review-branch head `db3bed699546238619eddc841ca8acd3de1bdb92`.
+
+- NLU Evaluation Data workflow run #2 (`52508034390`) passed, including locked dependency installation, all targeted tests, full evaluation and artifact upload. Main CI run #180 (`52508034328`) also passed. Classical, Hybrid, Bitext and HarperValleyBank workflows at this head passed. Frozen MiniLM rerun #28 was still queued at the time of this audit; successful run #25 remains the verified MiniLM run.
+- Downloaded and inspected artifact `reliabilitylab-nlu-evaluation-data` (artifact ID `18138189363`). It contains fold results, aggregate summary, class support, provenance and eight raw/normalized model manifests.
+- The quality-screened NLU dataset used by this run contains **20,547 utterances, 695 contributors, 18 scenarios, 60 composite labels and 204 distinct prompts**. Raw and normalized answers differ in 17,249 rows. The five contributor-held-out folds have 556 training and 138–139 test contributors each. Exact raw/normalized overlap filtering removed 118 test rows across folds; 20,429 rows remain in the paired evaluation. No test rows were excluded for labels absent from training.
+- Mean fold results (accuracy / macro-F1): raw Logistic Regression 78.70% / 71.84%; normalized Logistic Regression 78.77% / 72.45%; raw word SVM 82.34% / 78.88%; normalized word SVM 82.26% / 79.20%; raw character SVM 82.93% / 79.93%; normalized character SVM 83.29% / 81.03%; raw hybrid SVM 83.72% / 80.73%; normalized hybrid SVM 83.88% / 81.12%. These are descriptive five-fold means and standard deviations, not a paired significance analysis.
+- **Important limitation:** prompt overlap between contributor-held-out train/test folds averages 99.956%. The models consume the answer text, not the prompt, so this is not direct prompt-text leakage into model features. It does mean the experiment measures new contributors responding to largely familiar elicitation prompts, not generalization to unseen prompts. This limitation must be explicit in any paper claim.
+- Class support is uneven: one label has six contributors and four labels have 20 or fewer contributors. Although all labels appeared in training for each fold, the low-support labels make per-class claims unstable. Report macro-F1 and the class-support table with this caveat.
+- Results and interpretation are recorded in `docs/NLU_EVALUATION_DATA_RESULTS.md`. This corpus remains human-elicited typed data, not spontaneous production traffic, and its results remain separate from the three core benchmarks.
+- The artifact is retained by GitHub Actions until 28 January 2027; it is not committed as raw result data. Re-run the workflow if long-term reproducibility requires a fresh artifact or commit selected derived tables after review.
+
+### Remaining items that cannot be responsibly marked complete
+
+1. **DistilBERT five-independent-seed GPU replication:** still needs GPU execution for seeds 7, 42 and 84, or a strict same-runner five-seed rerun including 123 and 2026. No GPU training was performed by this workflow.
+2. **Human semantic/intent-preservation audit:** still needs human annotation of sampled perturbations, especially word deletion and high severity. Synthetic transformations cannot validate their own semantic preservation.
+3. **Spontaneous typed-query corpus:** not replaced by NLU Evaluation Data. A production-collected corpus with compatible labels and lawful access remains unresolved.
+4. **HarperValleyBank repeated speaker-held-out analysis:** useful strengthening work; current single held-out split remains limited and inconclusive.
+5. **Local Git pack cleanup:** cannot be verified remotely; the local clone must be checked and cleaned by its owner after backup/push confirmation.
+6. **Paper-ready freeze and release:** remain blocked on the above scientific scope decisions and verified final manuscript tables. PR #1 remains open and unmerged; `main` remains untouched.
