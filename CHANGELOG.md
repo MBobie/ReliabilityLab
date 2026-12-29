@@ -13,7 +13,9 @@ All notable changes to ReliabilityLab will be documented in this file.
 - severity sweeps at 5%, 10%, 20%, 30% and 40%;
 - cross-dataset classifier and representation comparison tables and figures;
 - paired example-level bootstrap analysis for word-versus-character representation effects;
-- three-seed BANKING77 DistilBERT evaluation;
+- BANKING77 DistilBERT evaluation records for seeds 42, 123 and 2026; provenance
+  audit shows seed 42 reused the baseline checkpoint, leaving two verified
+  independent fine-tuning runs;
 - Holm-corrected paired inference for Logistic Regression versus Linear SVM
   (review branch: \`analysis/classifier-inference-audit\`);
 - descriptive normalized severity-curve AUC for accuracy and retention
@@ -23,11 +25,11 @@ All notable changes to ReliabilityLab will be documented in this file.
 
 ### Still planned
 
-- LR-versus-SVM example-level paired bootstrap using per-example predictions;
-- calibration metrics (ECE, Brier score, NLL and confidence under corruption);
-- at least five transformer training seeds and preferably more if compute permits;
+- execute the LR-versus-SVM example-level paired bootstrap and review the intervals;
+- execute the calibration runner and review ECE, Brier, NLL and confidence under corruption;
+- train three additional independent DistilBERT seeds to complete the five-seed study;
 - reproducible neural/hybrid and second-transformer baselines;
-- standardized compute and hardware metadata;
+- extend standardized compute and hardware metadata to all legacy experiment runners;
 - natural/noisy query evaluation and additional perturbation families;
 - common experiment manifest and archived paper-ready release.
 
