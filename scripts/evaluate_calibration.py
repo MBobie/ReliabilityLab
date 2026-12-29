@@ -6,7 +6,6 @@ The test set is never used for fitting or calibration.
 """
 
 import argparse
-import json
 from datetime import datetime, timezone
 from pathlib import Path
 
