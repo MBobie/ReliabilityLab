@@ -36,3 +36,12 @@ runner-specific metadata schemas.
   and measurement boundaries.
 - Existing historical runs without manifests cannot be retroactively assigned
   trustworthy hardware or memory measurements.
+
+
+### Parameter-count interpretation
+
+For PyTorch models, `parameter_count` counts all model parameter tensors.
+For scikit-learn pipelines, it counts fitted estimator `coef_` and
+`intercept_` arrays only; it does not count the TF-IDF vocabulary or IDF
+weights. Do not treat these counts as directly comparable across the
+classical and transformer model families.
