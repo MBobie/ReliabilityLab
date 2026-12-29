@@ -145,6 +145,34 @@ runner and five-seed summarizer are documented in
 strict same-runner five-seed option, are in
 `docs/DISTILBERT_GPU_RUN_GUIDE.md`.
 
+### Hybrid model and extended corruption results
+
+The executed hybrid matrix found that hybrid word+character TF-IDF improves
+over word-only SVM, but does not outperform character-only SVM on average.
+Across 42 dataset × perturbation × severity accuracy comparisons, hybrid
+outperformed word-only in all 42 after Holm correction; hybrid was lower than
+character-only by an average of 0.92 pp. See
+`docs/HYBRID_BASELINE_RESULTS.md`.
+
+### External evaluations
+
+The Bitext tagged-variation evaluation completed on 235,261 deduplicated
+evaluation utterances across 27 intents. Bitext is synthetic, and its scores
+are kept separate from the core benchmarks. See
+`docs/BITEXT_TAGGED_VARIATION_RESULTS.md`.
+
+The preliminary HarperValleyBank transcript comparison used a
+speaker-held-out fold with 293 conversations from 12 speakers. Human and ASR
+transcripts tied at 99.66% accuracy for all model/source combinations. This
+null result is inconclusive and does not establish acoustic robustness. See
+`docs/HARPER_VALLEY_ASR_RESULTS.md`.
+
+A frozen MiniLM-L6-v2 sentence-embedding baseline has been added as a second
+pretrained transformer representation. It is not fine-tuned. Its three-dataset
+CPU matrix was cancelled during an earlier PR update before summary tables
+were written; a non-cancelling rerun is pending. Do not cite MiniLM results
+until that run completes and its output is inspected.
+
 ### Extended hybrid and tagged-variation experiments
 
 A paired three-dataset matrix has been added for word-only, character-only and
