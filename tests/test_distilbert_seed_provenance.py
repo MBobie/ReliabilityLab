@@ -44,7 +44,7 @@ def test_provenance_validator_rejects_reused_checkpoint(tmp_path):
         validate_training_info(42, tmp_path)
 
 
-def test_seed_directory_supports_same_runner_only_mode():
+def test_seed_directory_supports_same_runner_only_mode(tmp_path):
     assert seed_directory(123, "combined") == OLD_ROOT / "seed_123"
     assert seed_directory(123, "independent-only") == NEW_ROOT / "seed_123"
     assert seed_directory(42, "combined") == NEW_ROOT / "seed_42"
