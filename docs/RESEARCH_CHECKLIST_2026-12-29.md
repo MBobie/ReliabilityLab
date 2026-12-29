@@ -18,7 +18,7 @@ benchmark. It is not a checklist for VisionReliabilityLab.
 | Matched corruption study | Typo, character deletion and word deletion; ten matched perturbation seeds; requested severities 5%, 10%, 20%, 30% and 40%. |
 | Cross-dataset summaries | Clean performance, perturbed performance, retention and paired-run CSVs are present. |
 | Figures | LR-versus-SVM and word-versus-character figures, cross-dataset figures and severity figures are committed. |
-| Example-level uncertainty | A paired 5,000-resample example bootstrap is present for the representation comparison at 20% and 40% severity. |
+| Example-level uncertainty | Paired 5,000-resample example bootstraps are now present for both representation comparisons and LR-versus-SVM classifier comparisons at 20% and 40% severity. |
 | Transformer replication | Three seed-labelled folders exist (42, 123 and 2026), but seed 42 reused the baseline checkpoint. Only seeds 123 and 2026 are verified independent fine-tuning runs. See `docs/DISTILBERT_SEED_AUDIT.md`. |
 | Manuscript groundwork | \`docs/PAPER_PLAN.md\` and \`docs/PAPER_RESULTS_DRAFT.md\` contain research questions, results and limitations. |
 | Citation and environment | \`CITATION.cff\`, \`pyproject.toml\`, \`.python-version\` and \`uv.lock\` are present. |
@@ -60,9 +60,10 @@ The branch \`analysis/classifier-inference-audit\` adds:
   `docs/DISTILBERT_SEED_AUDIT.md`: independent-run training and provenance
   checks for a five-seed summary.
 
-Tests have not yet been run in a local project checkout. A GitHub Actions
-workflow has been added and a draft PR opened to trigger it; its result is
-still pending.
+Tests have not been run in a local checkout, but GitHub Actions run #68 passed
+pytest and both statistical-output regeneration checks. Classical experiment
+workflow run #7 successfully executed the classifier bootstrap and calibration
+study and uploaded the full output artifact.
 ## 3. Main results now supported
 
 ### Classifier effect: word TF-IDF held fixed
@@ -109,16 +110,16 @@ five-independent-seed summary.
 
 | Priority | Item | What is missing |
 |---|---|---|
-| High | LR-versus-SVM example-level paired bootstrap | The runner now exports per-example predictions and computes paired bootstrap intervals; it still needs to be executed and its outputs reviewed. |
-| High | Calibration | Metrics and a leakage-safe runner are implemented. The probability archives and result tables still need to be generated and reviewed. |
+| High | LR-versus-SVM example-level paired bootstrap | Completed on all three datasets, both severities and ten matched perturbation seeds. Results are in `results/bootstrap/classifier_example_bootstrap_summary.csv` and `docs/CLASSIFIER_BOOTSTRAP_RESULTS.md`. |
+| High | Calibration | Completed on all three datasets with sigmoid calibration, a 90/10 training/calibration split and untouched test sets. Results are in `results/calibration/calibration_paper_summary.csv` and `docs/CALIBRATION_RESULTS.md`; full probabilities are in the workflow artifact. |
 | High | More neural training seeds | Only two of the three original seed-labelled runs are independent. The new runner adds seeds 7, 42 and 84; execute them to complete five verified independent runs. |
 | High | Compute tracking | Shared manifests now capture software, Git, hardware, timing, model parameter count and process peak RSS for new baseline and DistilBERT runs. Older experiment scripts still need to emit them consistently. |
 | Medium | Hybrid/neural baseline | A reproducible neural or hybrid baseline is not integrated into the three-dataset matrix. |
 | Medium | Second transformer | Only DistilBERT is present in the current transformer study. |
-| Medium | Stronger uncertainty analysis | No permutation analysis is present. Example-level bootstrap currently covers representation, not classifier effect. |
+| Medium | Stronger uncertainty analysis | Example-level bootstrap now covers both representation and classifier effects. A separate permutation analysis is still absent. |
 | Medium | Additional perturbations | The core cross-dataset study uses three lexical perturbations. Keyboard-neighbour, repeated-character, semantic-preserving and naturally noisy inputs remain untested. |
 | Medium | Experiment metadata | A shared run-manifest utility exists; integrate it into the remaining legacy experiment runners. |
-| Medium | Severity reporting | Descriptive AUC code, output and tests are added. The automated test and regeneration workflow still needs a confirmed successful run. |
+| Medium | Severity reporting | Descriptive AUC code, output and tests are added; CI run #68 passed both statistical-output regeneration checks. |
 | Documentation | Manuscript correction | README and CHANGELOG are updated on the review branch. The earlier DistilBERT three-seed section in `docs/PAPER_RESULTS_DRAFT.md` is superseded by `docs/DISTILBERT_SEED_AUDIT.md` until the five-seed summary is generated. |
 | Release | Versioned release | \`CITATION.cff\` still identifies version 0.1.0 dated 17 August 2026. Update it only after the paper-ready configuration is frozen and an archived release is prepared. |
 
@@ -148,18 +149,14 @@ pushed or backed up.
 
 ## 6. Recommended next sequence
 
-1. Obtain a successful CI run for the branch; confirm pytest and both
-   statistical-output regeneration checks pass.
-2. Execute `scripts/bootstrap_classifier_effect.py` and review the paired
-   example-level LR-versus-SVM intervals.
-3. Execute `scripts/evaluate_calibration.py`; review probability archives,
-   ECE, Brier, NLL and confidence-under-corruption results.
-4. Train new DistilBERT seeds 7, 42 and 84, then run the five-seed validation
+1. Train new DistilBERT seeds 7, 42 and 84, then run the five-seed validation
    script. This requires suitable local GPU or equivalent compute.
-5. Extend run manifests to the remaining legacy experiment scripts.
-6. Consider the hybrid baseline, second transformer and natural-noise tests
+2. Extend run manifests to the remaining legacy experiment scripts.
+3. Consider the hybrid baseline, second transformer and natural-noise tests
    after the high-priority results are complete.
-7. Refresh manuscript tables and figures from verified result files, then
+4. Add calibration-metric example-level intervals or permutation tests if the
+   paper's target venue requires them.
+5. Refresh manuscript tables and figures from verified result files, then
    freeze a versioned release.
 ## 7. Interpretation guardrails
 
