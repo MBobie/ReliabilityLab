@@ -291,3 +291,17 @@ therefore materially advanced, but no large, directly comparable spontaneous
 typed task-intent corpus has been established. Candidate-specific licenses,
 user-only filtering, and leakage-safe splits still require implementation and
 review before any candidate can be added to the benchmark suite.
+
+
+## 12. Frozen MiniLM artifact inspection
+
+The successful MiniLM run #25 artifact (ID `18138094837`) was downloaded and
+inspected. It contains the clean and corrupted summaries, 36 condition rows,
+paired seed-level comparisons, example-level permutation results, paired run
+records and 12 manifests. All nine dataset-by-perturbation conditions contain
+ten matched seeds. Aggregate results reproduce the previously reported means:
+MiniLM 80.37% corrupted accuracy / 86.49% retention; character SVM 83.71% /
+93.09%; hybrid SVM 83.61% / 92.46%. The results document now records this
+second successful run. The later duplicate rerun #28 was cancelled by a newer
+commit; run #25 remains the inspected successful run and is sufficient for the
+current reproducibility check.
