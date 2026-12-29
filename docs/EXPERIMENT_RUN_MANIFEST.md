@@ -22,10 +22,22 @@ The manifest is written to
 - Git commit and working-tree dirty state;
 - additional result metrics supplied by the runner.
 
-The independent DistilBERT training runner also writes one
-`run_manifest.json` per training seed. New experiments should call
-`build_run_manifest` and `write_run_manifest` rather than inventing
-runner-specific metadata schemas.
+The independent and legacy DistilBERT training runners also write one
+`run_manifest.json` per training seed. The generic registered-model
+robustness runner, legacy TF-IDF baseline and robustness runners, hybrid
+word/character matrix, and Bitext tagged-variation evaluator also emit
+manifests.
+
+The post-hoc comparison scripts write analysis manifests (without pretending
+to recover the original training hardware or timings) for:
+- LR-versus-SVM classifier comparison;
+- cross-dataset reliability comparison;
+- word-versus-character representation comparison;
+- representation-by-severity comparison.
+
+New experiment and analysis scripts should call `build_run_manifest` and
+`write_run_manifest` rather than inventing runner-specific metadata schemas.
+
 
 ## Measurement caveats
 
