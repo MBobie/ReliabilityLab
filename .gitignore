@@ -18,7 +18,7 @@ results/**/final_model/
 *.bin
 
 # Raw per-example prediction exports and probability archives
-results/bootstrap/classifier_example_scores.csv
+results/bootstrap/*example_scores.csv
 results/predictions/
 results/calibration/probabilities/
 results/calibration/*.npz

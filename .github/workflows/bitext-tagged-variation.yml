@@ -5,6 +5,13 @@ on:
     types: [synchronize]
     branches:
       - main
+    paths:
+      - "scripts/evaluate_bitext_tagged_variation.py"
+      - "src/reliabilitylab/models/**"
+      - "src/reliabilitylab/metrics/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/bitext-tagged-variation.yml"
 
 permissions:
   contents: read

@@ -5,6 +5,14 @@ on:
     types: [synchronize]
     branches:
       - main
+    paths:
+      - "scripts/run_hybrid_baseline_matrix.py"
+      - "src/reliabilitylab/models/**"
+      - "src/reliabilitylab/perturbations/**"
+      - "src/reliabilitylab/metrics/inference.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/hybrid-baseline.yml"
 
 permissions:
   contents: read

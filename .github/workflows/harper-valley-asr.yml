@@ -5,6 +5,13 @@ on:
     types: [synchronize]
     branches:
       - main
+    paths:
+      - "scripts/evaluate_harper_valley_asr.py"
+      - "src/reliabilitylab/models/**"
+      - "src/reliabilitylab/metrics/inference.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/harper-valley-asr.yml"
 
 permissions:
   contents: read
