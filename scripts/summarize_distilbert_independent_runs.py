@@ -32,13 +32,17 @@ NEW_ROOT = Path("results/distilbert/independent_multiseed")
 OUTPUT_ROOT = NEW_ROOT
 
 
-def seed_directory(seed: int, source_mode: str = "combined") -> Path:
+def seed_directory(
+    seed: int,
+    source_mode: str = "combined",
+    new_root: Path = NEW_ROOT,
+) -> Path:
     """Resolve one seed directory for combined or same-runner-only analysis."""
     if source_mode == "independent-only":
-        return NEW_ROOT / f"seed_{seed}"
+        return new_root / f"seed_{seed}"
     if seed in OLD_RUN_SEEDS:
         return OLD_ROOT / f"seed_{seed}"
-    return NEW_ROOT / f"seed_{seed}"
+    return new_root / f"seed_{seed}"
 
 
 def validate_training_info(seed: int, directory: Path) -> pd.Series:
@@ -84,9 +88,10 @@ def validate_training_info(seed: int, directory: Path) -> pd.Series:
 def load_and_validate_runs(
     seed: int,
     source_mode: str = "combined",
+    new_root: Path = NEW_ROOT,
 ) -> tuple[pd.DataFrame, pd.Series]:
     """Load and validate one seed's training metadata and evaluation records."""
-    directory = seed_directory(seed, source_mode)
+    directory = seed_directory(seed, source_mode, new_root)
     training_info = validate_training_info(seed, directory)
 
     evaluation_path = directory / "evaluation_runs.csv"
@@ -150,13 +155,14 @@ def sample_sd(values) -> float:
 
 def build_per_seed_summary(
     source_mode: str = "combined",
+    new_root: Path = NEW_ROOT,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Build one row per training seed and condition."""
     rows = []
     training_metadata = []
 
     for seed in ALL_SEEDS:
-        evaluation, training_info = load_and_validate_runs(seed, source_mode)
+        evaluation, training_info = load_and_validate_runs(seed, source_mode, new_root)
         training_metadata.append(
             {
                 "training_seed": seed,
@@ -260,6 +266,12 @@ def main():
         description="Summarize five independent DistilBERT training seeds."
     )
     parser.add_argument(
+        "--new-root",
+        type=Path,
+        default=NEW_ROOT,
+        help="Folder containing new-run seed_<n> directories.",
+    )
+    parser.add_argument(
         "--source-mode",
         choices=["combined", "independent-only"],
         default="combined",
@@ -271,7 +283,7 @@ def main():
     )
     args = parser.parse_args()
 
-    per_seed, training_metadata = build_per_seed_summary(args.source_mode)
+    per_seed, training_metadata = build_per_seed_summary(args.source_mode, args.new_root)
     if args.source_mode == "independent-only":
         implementations = set(training_metadata["training_implementation"])
         if len(implementations) != 1:
@@ -281,15 +293,16 @@ def main():
             )
     aggregate = build_training_seed_summary(per_seed)
 
-    OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
+    output_root = args.new_root
+    output_root.mkdir(parents=True, exist_ok=True)
     suffix = (
         "independent_only"
         if args.source_mode == "independent-only"
         else "combined_independent"
     )
-    per_seed_path = OUTPUT_ROOT / f"distilbert_{suffix}_seed_results.csv"
-    aggregate_path = OUTPUT_ROOT / f"distilbert_{suffix}_summary.csv"
-    metadata_path = OUTPUT_ROOT / f"distilbert_{suffix}_training_metadata.csv"
+    per_seed_path = output_root / f"distilbert_{suffix}_seed_results.csv"
+    aggregate_path = output_root / f"distilbert_{suffix}_summary.csv"
+    metadata_path = output_root / f"distilbert_{suffix}_training_metadata.csv"
 
     per_seed.to_csv(per_seed_path, index=False)
     aggregate.to_csv(aggregate_path, index=False)
