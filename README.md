@@ -308,6 +308,9 @@ uv run python scripts/bootstrap_classifier_effect.py
 # Leakage-safe calibration and confidence-under-corruption evaluation
 uv run python scripts/evaluate_calibration.py
 
+# Paired example-level calibration bootstrap (requires extracted probability NPZ files)
+uv run python scripts/bootstrap_calibration_example_metrics.py --n-bootstrap 5000
+
 # Hybrid word+character SVM robustness matrix (CPU; extended runtime)
 uv run python scripts/run_hybrid_baseline_matrix.py
 

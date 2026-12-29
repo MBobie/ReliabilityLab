@@ -60,7 +60,16 @@ traffic or natural language variation.
 The source probability archives are included in the classical experiment
 workflow artifact from
 [run #38](https://github.com/MBobie/ReliabilityLab/actions/runs/52480914445)
-(artifact ID 18128640121). The 5,000-resample output table is available as
-`calibration_example_bootstrap_5000.csv` in the accompanying analysis
-deliverable. The analysis is conditional on the archived probability
-matrices, fitted models, calibration split and selected perturbation seeds.
+(artifact ID 18128640121). Reproduce the table after extracting the archive's
+`calibration/probabilities/` folder into `results/calibration/probabilities/`:
+
+```bash
+uv run python scripts/bootstrap_calibration_example_metrics.py \
+  --input-dir results/calibration/probabilities \
+  --output results/calibration/calibration_example_bootstrap.csv \
+  --n-bootstrap 5000
+```
+
+The script uses Numba acceleration when it is installed and a NumPy fallback
+otherwise. The analysis is conditional on the archived probability matrices,
+fitted models, calibration split and selected perturbation seeds.
