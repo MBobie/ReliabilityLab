@@ -13,6 +13,9 @@ from .tfidf_logreg import (
 from .tfidf_svm import (
     build_tfidf_svm,
 )
+from .word_char_tfidf_svm import (
+    build_word_char_tfidf_svm,
+)
 
 ModelBuilder = Callable[
     [],
@@ -32,6 +35,9 @@ _MODEL_REGISTRY: dict[
 
     "tfidf_svm":
         build_tfidf_svm,
+
+    "word_char_tfidf_svm":
+        build_word_char_tfidf_svm,
 }
 
 
