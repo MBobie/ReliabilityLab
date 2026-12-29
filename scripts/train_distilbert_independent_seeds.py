@@ -366,6 +366,7 @@ def main():
                 {
                     "seed": seed,
                     "model_name": MODEL_NAME,
+                    "training_implementation": "pytorch_adamw_linear_schedule",
                     "dataset": DATASET_NAME,
                     "num_epochs": args.epochs,
                     "learning_rate": args.learning_rate,
