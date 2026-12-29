@@ -22,6 +22,7 @@ from reliabilitylab.data import (
     load_intent_dataset,
 )
 from reliabilitylab.metrics.calibration import calibration_metrics
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 from reliabilitylab.models.registry import build_model
 from reliabilitylab.perturbations import perturb_texts_probabilistic
 
@@ -323,10 +324,35 @@ def main():
 
     results.to_csv(results_path, index=False)
     aggregate.to_csv(aggregate_path, index=False)
-    manifest_path.write_text(
-        json.dumps(run_manifest, indent=2),
-        encoding="utf-8",
+    environment_manifest = build_run_manifest(
+        experiment_name="tfidf_classifier_calibration_under_corruption",
+        config={
+            "datasets": args.datasets,
+            "models": MODELS,
+            "calibration_method": "sigmoid",
+            "calibration_fraction": args.calibration_fraction,
+            "split_seed": args.split_seed,
+            "severities": args.severities,
+            "perturbations": PERTURBATIONS,
+            "perturbation_seeds": PERTURBATION_SEEDS,
+            "ece": "top-label equal-width",
+            "ece_bins": args.n_bins,
+            "test_used_for_calibration": False,
+        },
+        dataset={"datasets": args.datasets},
+        model_name="tfidf_logreg_and_tfidf_svm",
+        extra={
+            "per_run_results_path": str(results_path),
+            "condition_summary_path": str(aggregate_path),
+            "probability_archives": [
+                str(probability_dir / f"{dataset}_{model}.npz")
+                for dataset in args.datasets
+                for model in MODELS
+            ],
+        },
     )
+    run_manifest["environment"] = environment_manifest
+    write_run_manifest(run_manifest, manifest_path)
 
     print(f"\nPer-run calibration metrics: {results_path}")
     print(f"Condition summary: {aggregate_path}")
