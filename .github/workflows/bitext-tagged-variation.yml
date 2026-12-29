@@ -1,0 +1,55 @@
+name: ReliabilityLab Bitext Tagged Variation Evaluation
+
+on:
+  pull_request:
+    types: [synchronize]
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reliabilitylab-bitext-variation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evaluate-bitext-variation:
+    if: ${{ github.head_ref == 'analysis/classifier-inference-audit' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install locked dependencies
+        run: uv sync --locked --group dev
+
+      - name: Evaluate Bitext tagged linguistic variation
+        run: uv run --no-sync python scripts/evaluate_bitext_tagged_variation.py
+
+      - name: Upload Bitext evaluation outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reliabilitylab-bitext-tagged-variation
+          path: |
+            results/bitext/*.csv
+            results/bitext/*.json
+            results/bitext/manifests/*.json
+          if-no-files-found: warn
+          retention-days: 30
