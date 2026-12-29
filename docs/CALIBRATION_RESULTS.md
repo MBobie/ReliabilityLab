@@ -23,8 +23,8 @@ averages the ten perturbation-seed runs.
 
 ## Paper-ready calibration summary
 
-Lower ECE, Brier and NLL are better. Accuracy is included to show the
-predictive-performance context.
+The table focuses on calibration scores; accuracy means are included in the
+accompanying CSV and discussed in the findings below.
 
 | Dataset | Model | Clean ECE | Clean Brier | Clean NLL | 20% ECE | 20% Brier | 20% NLL | 40% ECE | 40% Brier | 40% NLL |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
