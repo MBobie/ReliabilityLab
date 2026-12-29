@@ -891,3 +891,63 @@ condition means and standard deviations describe variation across perturbation
 seeds; example-level calibration intervals have not yet been calculated.
 See `docs/CALIBRATION_RESULTS.md` and
 `results/calibration/calibration_paper_summary.csv`.
+
+## 21. Hybrid word–character representation
+
+A hybrid word-plus-character TF-IDF Linear SVM was compared with word-only
+and character-only Linear SVMs across BANKING77, CLINC150 and HWU64. The
+matrix used ten matched perturbation seeds, 20% and 40% severity, and seven
+perturbation/control families: typo, character deletion, word deletion,
+keyboard-neighbour substitution, repeated characters, punctuation bursts
+and case changes.
+
+The hybrid model exceeded word-only SVM accuracy in all 42
+dataset-by-perturbation-by-severity comparisons after Holm correction. Its
+mean accuracy advantage was approximately +6.13 percentage points. However,
+the hybrid model's mean accuracy was approximately 0.92 pp below
+character-only SVM; 34 of 42 seed-level paired accuracy comparisons were
+significant after Holm correction. Example-level sign-flip permutation tests
+also favoured character-only SVM in 27 of 42 conditions after Holm correction.
+
+Mean clean accuracy was 88.72% for word-only, 89.92% for character-only and
+90.43% for hybrid. Averaged across the evaluated corruption conditions, mean
+accuracy was 77.35%, 84.40% and 83.49%, respectively.
+
+The hybrid representation therefore improves over word-only features but
+does not establish a general robustness advantage over character-only
+features. The added perturbations are synthetic and have not undergone a
+human semantic-preservation audit. See
+`docs/HYBRID_BASELINE_RESULTS.md`.
+
+## 22. External tagged synthetic linguistic variation
+
+A separate Bitext customer-service intent evaluation was conducted on
+235,261 deduplicated evaluation utterances across 27 intents after excluding
+conflicting labels and 1,304 exact normalized train/evaluation overlaps.
+Character-only and hybrid SVMs achieved 99.33% and 99.37% accuracy,
+respectively, on the full filtered evaluation set when trained on all tagged
+training examples. Excluding Z-tagged training examples reduced the full-set
+accuracy slightly for all three models.
+
+Bitext describes the corpus as synthetic. The Z and L tags are dataset
+metadata, not independent human judgements of semantic preservation. These
+results are kept separate from the three core benchmark datasets and cannot
+support a claim about naturally collected noisy user queries. See
+`docs/BITEXT_TAGGED_VARIATION_RESULTS.md`.
+
+## 23. Preliminary human-versus-ASR transcript evaluation
+
+A speaker-held-out HarperValleyBank evaluation used 293 caller conversations
+from 12 held-out speakers and eight task labels. The corpus-level word error
+rate was 7.82%. For all three classifiers, both training transcript sources
+(human or ASR) and both evaluation transcript sources (human or ASR) produced
+the same observed accuracy (99.66%) and macro-F1 (99.64%). Paired
+ASR-minus-human differences were zero, with speaker-cluster bootstrap
+intervals [0, 0] and sign-flip p-values of 1.0.
+
+This is an inconclusive null result on a small, apparently easy test fold,
+not evidence that ASR errors have no impact. The audio was not evaluated, and
+the analysis cannot establish acoustic robustness. Inspect the single
+misclassified conversation and repeat across speaker-held-out folds before
+using this result as substantive evidence. See
+`docs/HARPER_VALLEY_ASR_RESULTS.md`.
