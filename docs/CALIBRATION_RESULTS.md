@@ -71,11 +71,27 @@ accompanying CSV and discussed in the findings below.
 - The ECE definition is top-label, equal-width, 15-bin ECE. ECE is
   binning-dependent and should always be reported with this definition.
 - Corrupted-condition means and SDs describe variation across the ten
-  perturbation seeds. The clean condition has one evaluation run. No
-  example-level bootstrap intervals for calibration metrics have yet been
-  calculated.
+  perturbation seeds. The clean condition has one evaluation run. A paired
+  example-level bootstrap has now been calculated conditionally on these
+  fitted models and the selected perturbation seeds; see
+  `docs/CALIBRATION_BOOTSTRAP_RESULTS.md`. The exploratory run used 500
+  resamples and should be repeated with at least 5,000 before publication.
 - The results are conditional on one train/calibration split, sigmoid
   calibration and the selected synthetic corruptions.
+
+## Example-level uncertainty update
+
+A paired example bootstrap (500 resamples) was run for the SVM-minus-Logistic-
+Regression differences across clean and all 18 corrupted dataset-condition
+cells. The 95% intervals favoured SVM in 21/21 ECE and 21/21 Brier comparisons.
+For NLL, 16/21 intervals favoured SVM and five crossed zero. The mean
+confidence on incorrect predictions was higher for SVM in 21/21 intervals.
+These intervals are conditional on the fixed calibration split and selected
+perturbation seeds; they do not capture training-set or seed-population
+uncertainty. Because 500 resamples give relatively coarse tail resolution,
+repeat with at least 5,000 resamples before final manuscript reporting.
+
+See `docs/CALIBRATION_BOOTSTRAP_RESULTS.md` for the method and interpretation.
 
 ## Files
 
