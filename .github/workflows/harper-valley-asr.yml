@@ -17,12 +17,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: reliabilitylab-harper-valley-asr-\${{ github.ref }}
+  group: reliabilitylab-harper-valley-asr-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   evaluate-harper-valley:
-    if: \${{ github.head_ref == 'analysis/classifier-inference-audit' }}
+    if: ${{ github.head_ref == 'analysis/classifier-inference-audit' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

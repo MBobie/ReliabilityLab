@@ -16,12 +16,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: reliabilitylab-minilm-frozen-\${{ github.ref }}
+  group: reliabilitylab-minilm-frozen-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   run-minilm-baseline:
-    if: \${{ github.head_ref == 'analysis/classifier-inference-audit' }}
+    if: ${{ github.head_ref == 'analysis/classifier-inference-audit' }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
