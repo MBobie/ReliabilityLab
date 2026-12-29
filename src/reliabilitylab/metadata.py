@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.metadata
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -57,7 +58,7 @@ def _hardware_state() -> dict[str, Any]:
         "platform": platform.platform(),
         "machine": platform.machine() or None,
         "processor": platform.processor() or None,
-        "logical_cpu_count": __import__("os").cpu_count(),
+        "logical_cpu_count": os.cpu_count(),
         "accelerator": "cpu",
         "accelerator_name": None,
         "cuda_version": None,
@@ -83,7 +84,12 @@ def _hardware_state() -> dict[str, Any]:
 
 
 def estimate_model_parameters(model: Any) -> int | None:
-    """Count fitted coefficient and intercept values in a scikit-learn model."""
+    """Count trainable parameters or fitted linear-model coefficients."""
+    if hasattr(model, "parameters") and callable(model.parameters):
+        return int(
+            sum(parameter.numel() for parameter in model.parameters())
+        )
+
     if hasattr(model, "named_steps"):
         estimators = list(model.named_steps.values())
     else:
