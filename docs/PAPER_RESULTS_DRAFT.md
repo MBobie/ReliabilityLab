@@ -1,15 +1,9 @@
 > **DistilBERT seed-provenance correction — 29 December 2026:** Section 18
-> below originally treated the seed-labelled runs 42, 123 and 2026 as three
-> independently fine-tuned models. The committed training metadata shows that
-> seed 42 reused the earlier baseline checkpoint
-> (`reused_existing_model=True`). Only seeds 123 and 2026 are verified
-> independent training runs. Do not cite the original three-run mean or SD as
-> training-seed uncertainty. The corrected two-run summary and the plan for
-> five verified independent runs are in
-> `docs/DISTILBERT_SEED_AUDIT.md`. Regenerate Section 18 only after running
-> `scripts/train_distilbert_independent_seeds.py` for seeds 7, 42 and 84 and
-> validating the output with
-> `scripts/summarize_distilbert_independent_runs.py`.
+> below now reports only the two verified independent fine-tuning runs
+> (seeds 123 and 2026). The original seed-42 folder reused the baseline
+> checkpoint and is excluded from training-seed variability. The additional
+> three independent runs and the strict same-runner five-seed option are
+> documented in `docs/DISTILBERT_SEED_AUDIT.md`.
 
 # ReliabilityLab — Paper Results Architecture
 
@@ -813,92 +807,30 @@ The analysis therefore separates two sources of variation:
 2. variation between stochastic corruption realizations for a fixed trained
    model.
 
-## 18.1 Clean performance across training seeds
+## 18. DistilBERT on BANKING77: preliminary two-run result
 
-DistilBERT clean accuracy was:
+A provenance audit found that the original seed-42 evaluation reused the
+baseline checkpoint. Only seeds 123 and 2026 are verified independent
+fine-tuning runs. The following table therefore replaces the earlier
+three-seed-labelled summary; its training-seed standard deviations are based
+on only two independent runs.
 
-- seed 42: 85.06%,
-- seed 123: 85.45%,
-- seed 2026: 84.29%.
+| Condition | Mean accuracy | SD across two training runs | Mean retention | Retention SD |
+|---|---:|---:|---:|---:|
+| Clean | 84.87% | 0.83 pp | 100.00% | 0.00 pp |
+| Typo | 69.31% | 0.94 pp | 81.66% | 0.31 pp |
+| Character deletion | 74.51% | 0.47 pp | 87.79% | 0.30 pp |
+| Word deletion | 69.51% | 0.62 pp | 81.90% | 0.07 pp |
 
-Across the three training seeds:
-
-**mean clean accuracy = 84.94%, SD = 0.60 percentage points.**
-
-The modest variation indicates that clean performance was reasonably stable
-across the evaluated training realizations.
-
-## 18.2 Corrupted performance
-
-Across training seeds, mean perturbed accuracy was:
-
-| Perturbation | Mean accuracy | Training-seed SD |
-|---|---:|---:|
-| Typo | 69.04% | 0.81 pp |
-| Character deletion | 74.31% | 0.48 pp |
-| Word deletion | 69.55% | 0.44 pp |
-
-Mean absolute accuracy drops were:
-
-- typo: 15.89 pp,
-- character deletion: 10.62 pp,
-- word deletion: 15.38 pp.
-
-These degradation magnitudes were substantially larger than the corresponding
-variation across training seeds.
-
-## 18.3 Normalized accuracy retention
-
-Across the three independently trained models:
-
-| Perturbation | Mean retention | Training-seed SD |
-|---|---:|---:|
-| Typo | 81.29% | 0.68 pp |
-| Character deletion | 87.49% | 0.56 pp |
-| Word deletion | 81.89% | 0.05 pp |
-
-The corruption response was therefore highly consistent across training
-realizations.
-
-In particular, word-deletion retention was 81.87%, 81.85%, and 81.95% for
-training seeds 42, 123, and 2026, respectively.
-
-The previously observed DistilBERT degradation is therefore not explained by
-a single unusually fragile training realization.
-
-## 18.4 Comparison with sparse representations
-
-On BANKING77 at 20% corruption:
-
-| Model | Typo retention | Character-deletion retention | Word-deletion retention |
-|---|---:|---:|---:|
-| Word TF-IDF + Linear SVM | 89.30% | 91.99% | 88.15% |
-| Character TF-IDF + Linear SVM | 94.38% | 97.84% | 87.64% |
-| DistilBERT | 81.29% | 87.49% | 81.89% |
-
-Relative to DistilBERT, Word TF-IDF + Linear SVM retained:
-
-- +8.01 pp more accuracy under typo,
-- +4.50 pp more under character deletion,
-- +6.26 pp more under word deletion.
-
-Character TF-IDF + Linear SVM retained:
-
-- +13.09 pp more under typo,
-- +10.35 pp more under character deletion,
-- +5.75 pp more under word deletion.
-
-These results show that, under the evaluated BANKING77 configuration, the
-contextual transformer representation did not provide greater robustness to
-the tested lexical corruptions.
-
-This result should not be interpreted as evidence that transformer models are
-generally less robust than sparse models. It applies to the evaluated
-DistilBERT configuration, dataset, corruption mechanisms, and severity level.
-
-Nevertheless, the consistency across three independent training seeds reduces
-the likelihood that the observed ordering is an artifact of one particular
-DistilBERT training realization.
+For each independent training run, the ten matched corruption realizations
+were averaged first; the table then reports the mean and sample standard
+deviation across the two independently fine-tuned models. The small number of
+training runs makes these variability estimates preliminary. They do not
+establish stable transformer performance or a general transformer-versus-
+classical-model ranking. The additional three independent runs are prepared
+but still require suitable GPU compute. See
+`docs/DISTILBERT_SEED_AUDIT.md` for the provenance check and execution
+instructions.
 
 ## 19. Example-level paired classifier bootstrap
 
