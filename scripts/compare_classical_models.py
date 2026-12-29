@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pandas as pd
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 
 DATASETS = [
     "banking77",
@@ -773,6 +774,35 @@ def main():
     print(
         output_dir
     )
+
+
+
+    manifest = build_run_manifest(
+        experiment_name="posthoc_classical_classifier_comparison",
+        config={
+            "datasets": DATASETS,
+            "models": MODELS,
+            "perturbations": PERTURBATIONS,
+            "requested_severity": 0.20,
+            "perturbation_seeds": "matched seeds from input run CSVs",
+            "analysis_unit": "paired perturbation seed",
+        },
+        dataset={"datasets": DATASETS},
+        model_name="tfidf_logreg_vs_tfidf_svm",
+        extra={
+            "input_directory": "results/robustness",
+            "output_files": [
+                "results/comparison/tfidf_classifier_model_dataset_summary.csv",
+                "results/comparison/tfidf_classifier_effect.csv",
+                "results/comparison/tfidf_classifier_retention_by_perturbation.csv",
+                "results/comparison/tfidf_classifier_paired_runs.csv",
+                "results/comparison/tfidf_classifier_paired_summary.csv",
+            ],
+        },
+    )
+    manifest_path = Path("results/manifests/classical_classifier_comparison.json")
+    write_run_manifest(manifest, manifest_path)
+    print(f"Analysis manifest: {manifest_path}")
 
 
 if __name__ == "__main__":
