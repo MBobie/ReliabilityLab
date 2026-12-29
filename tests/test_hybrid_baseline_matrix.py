@@ -4,7 +4,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
-import pandas as pd
 import pytest
 
 import scripts.run_hybrid_baseline_matrix as hybrid
@@ -62,7 +61,7 @@ def test_hybrid_matrix_uses_matched_corruptions_and_writes_outputs(
         output_dir=tmp_path,
     )
 
-    raw, summary, comparisons = hybrid.run_experiment(args)
+    raw, summary, comparisons, permutations = hybrid.run_experiment(args)
 
     assert set(raw["model"]) == set(hybrid.MODELS)
     assert set(raw["perturbation"]) == {
@@ -74,8 +73,34 @@ def test_hybrid_matrix_uses_matched_corruptions_and_writes_outputs(
         "hybrid_minus_char_tfidf_svm",
     }
     assert comparisons["p_holm"].between(0.0, 1.0).all()
+    assert len(permutations) == 6
+    assert permutations["p_holm"].between(0.0, 1.0).all()
+    assert permutations["n_examples"].eq(4).all()
+    assert permutations["n_permutations"].eq(hybrid.N_PERMUTATIONS).all()
 
     assert (tmp_path / "hybrid_paired_runs.csv").exists()
     assert (tmp_path / "hybrid_paired_summary.csv").exists()
     assert (tmp_path / "hybrid_paired_comparisons.csv").exists()
+    assert (tmp_path / "hybrid_example_level_permutation.csv").exists()
     assert len(list((tmp_path / "manifests").glob("*.json"))) == 3
+
+
+def test_sign_flip_permutation_is_reproducible_and_two_sided():
+    values = np.array([1.0, 1.0, 0.0, -1.0, 1.0, 0.0])
+    first = hybrid.paired_sign_flip_permutation(
+        values, n_permutations=2000, seed=42
+    )
+    second = hybrid.paired_sign_flip_permutation(
+        values, n_permutations=2000, seed=42
+    )
+    assert first == second
+    assert first["observed_difference"] == pytest.approx(1 / 3)
+    assert 0.0 < first["p_raw"] <= 1.0
+
+
+def test_sign_flip_permutation_returns_one_for_all_ties():
+    result = hybrid.paired_sign_flip_permutation(
+        np.zeros(10), n_permutations=100, seed=1
+    )
+    assert result["n_nonzero_pairs"] == 0
+    assert result["p_raw"] == 1.0
