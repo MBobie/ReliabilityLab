@@ -38,10 +38,12 @@ Linear SVM classifier fixed.
 
 ### Transformer comparison
 
-DistilBERT has been fine-tuned on BANKING77 with three training seeds
-(42, 123 and 2026). This is a multi-seed comparison for one transformer and
-one dataset; it is not yet a five- or ten-seed, multi-dataset transformer
-benchmark.
+The repository records three seed-labelled BANKING77 evaluation folders
+(42, 123 and 2026). A provenance audit found that seed 42 reused the earlier
+baseline checkpoint; only seeds 123 and 2026 are verified independent
+fine-tuning runs. The current independent-run count is therefore **two**, not
+three. The new training runner adds independent seeds 7, 42 and 84, after
+which the audited summary script validates all five runs.
 
 ### Corruption protocol
 
@@ -117,19 +119,21 @@ be reported alongside them.
 
 ### DistilBERT multi-seed validation
 
-Across three BANKING77 fine-tuning seeds:
+Across the **two verified independent** BANKING77 fine-tuning runs
+(seeds 123 and 2026), the corrected descriptive summary is:
 
-| Condition | Mean accuracy | Training-seed SD |
-|---|---:|---:|
-| Clean | 84.94% | 0.60 pp |
-| Typo | 69.04% | 0.81 pp |
-| Character deletion | 74.31% | 0.48 pp |
-| Word deletion | 69.55% | 0.44 pp |
+| Condition | Mean accuracy | Training-seed SD | Mean retention |
+|---|---:|---:|---:|
+| Clean | 84.87% | 0.83 pp | 100.00% |
+| Typo | 69.31% | 0.94 pp | 81.66% |
+| Character deletion | 74.51% | 0.47 pp | 87.79% |
+| Word deletion | 69.51% | 0.62 pp | 81.90% |
 
-Mean accuracy retention was 81.29% for typo, 87.49% for character deletion
-and 81.89% for word deletion. These results apply to the evaluated DistilBERT
-configuration, BANKING77 and the specified synthetic corruptions; they do
-not establish that transformer models are generally less robust.
+With only two independent training runs, these SD estimates are preliminary.
+The seed-42 result in the original folder reused the baseline checkpoint and
+is excluded from training-seed variability claims. The audited training
+runner and five-seed summarizer are documented in
+`docs/DISTILBERT_SEED_AUDIT.md`.
 
 ## Reliability dimensions
 
@@ -143,8 +147,12 @@ ReliabilityLab separates:
 - **Perturbation variability:** variation across matched stochastic corruption seeds.
 - **Training-run sensitivity:** variation across independently trained models.
 - **Uncertainty:** paired intervals and example-level bootstrap analyses.
-- **Calibration:** planned probability-quality and confidence-under-corruption analysis.
-- **Computational cost:** planned standardized training and inference profiling.
+- **Calibration:** multiclass Brier, NLL and top-label ECE metrics plus a
+  leakage-safe calibration evaluation runner are implemented; experiment
+  results still need to be generated.
+- **Computational cost:** run manifests capture package versions, Git SHA,
+  hardware, timing, model parameter count and process memory for baseline and
+  new DistilBERT runs; legacy experiments still need consistent manifests.
 
 ## Repository structure
 
@@ -210,8 +218,17 @@ uv run python scripts/compare_representation_severity.py
 uv run python scripts/plot_representation_severity.py
 uv run python scripts/bootstrap_representation_effect.py
 
-# DistilBERT multi-seed summary
-uv run python scripts/summarize_distilbert_multiseed.py
+# Train three additional independent DistilBERT seeds (GPU recommended)
+uv run python scripts/train_distilbert_independent_seeds.py --seeds 7 42 84
+
+# Validate and summarize five independent DistilBERT seeds
+uv run python scripts/summarize_distilbert_independent_runs.py
+
+# LR-versus-SVM example-level paired bootstrap
+uv run python scripts/bootstrap_classifier_effect.py
+
+# Leakage-safe calibration and confidence-under-corruption evaluation
+uv run python scripts/evaluate_calibration.py
 
 # Review-branch statistical additions
 uv run python scripts/analyze_classifier_paired_statistics.py
@@ -231,13 +248,12 @@ The current results are limited to three intent-classification datasets,
 three lexical corruption families and the evaluated model configurations.
 The following work remains before a stronger full empirical paper:
 
-- save per-example LR and SVM predictions and run a paired example-level bootstrap;
-- add ECE, Brier score, negative log-likelihood and confidence-under-corruption analysis;
-- increase transformer training seeds to at least five;
+- execute the new LR-versus-SVM paired example-level bootstrap and inspect its intervals;
+- execute the calibration evaluation and review ECE, Brier, NLL and confidence-under-corruption outputs;
+- train three additional independent DistilBERT seeds and validate the five-seed summary;
 - add a reproducible neural/hybrid baseline and consider a second transformer;
-- standardize hardware, training-time, inference-time and memory logging;
+- extend run manifests to all legacy experiment scripts and standardize peak-memory reporting;
 - add natural/noisy query evaluation and additional perturbation families;
-- add common experiment metadata and a versioned result manifest;
 - update the archived software release and citation version after the study is frozen.
 
 The central interpretation is conditional:
