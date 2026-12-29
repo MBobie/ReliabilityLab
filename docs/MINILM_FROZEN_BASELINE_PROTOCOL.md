@@ -26,12 +26,14 @@ tests are included.
 
 ## Execution status
 
-The first CPU workflow run was cancelled during a subsequent pull-request
-update. It produced only partial run manifests for BANKING77 and CLINC150 and
-did not produce the required summary CSVs. Those partial manifests are not
-results. The workflow concurrency setting has been changed so later branch
-updates do not cancel an active matrix. A complete successful rerun and
-artifact inspection are required before manuscript inclusion.
+The complete three-dataset CPU matrix succeeded in GitHub Actions run
+[#17](https://github.com/MBobie/ReliabilityLab/actions/runs/52480914413).
+The output artifact `reliabilitylab-minilm-frozen-baseline` (artifact ID
+18129094697) contains clean and corrupted summaries, paired seed-level
+comparisons, example-level sign-flip permutation results and all three
+dataset manifests. The first run's partial manifests remain superseded and
+must not be used. The completed results and interpretation are documented in
+`docs/MINILM_FROZEN_BASELINE_RESULTS.md`.
 
 ## Interpretation
 
