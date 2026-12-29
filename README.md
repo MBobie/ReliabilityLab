@@ -220,10 +220,10 @@ ReliabilityLab separates:
   example-level permutation analyses.
 - **Calibration:** the leakage-safe calibration evaluation has been executed
   on all three datasets. SVM has lower top-label ECE and multiclass Brier
-  scores in all 21 conditions. A paired example-level bootstrap found 95%
-  intervals favouring SVM in 21/21 ECE and Brier comparisons, while incorrect-
-  prediction confidence remained higher in 21/21 comparisons. See
-  `docs/CALIBRATION_RESULTS.md` and
+  scores in all 21 conditions. A paired example-level bootstrap with 5,000
+  resamples found 95% intervals favouring SVM in 21/21 ECE and Brier
+  comparisons, NLL in 16/21, while incorrect-prediction confidence remained
+  higher in 21/21 comparisons. See `docs/CALIBRATION_RESULTS.md` and
   `docs/CALIBRATION_BOOTSTRAP_RESULTS.md`.
 - **Computational cost:** run manifests capture package versions, Git SHA,
   hardware, timing, model parameter count and process memory for baseline,
@@ -343,7 +343,7 @@ The following work remains before a stronger full empirical paper:
 - evaluate NLU Evaluation Data as a separate human-elicited external benchmark using paired original and normalized text; do not describe it as spontaneous production traffic;
 - continue searching for spontaneously occurring, intent-labelled typed-query data; Bitext remains synthetic and must not be presented as natural data;
 - inspect representative examples and label preservation for the new synthetic perturbations;
-- increase the exploratory calibration bootstrap from 500 to at least 5,000 paired resamples before final manuscript reporting;
+- review the completed 5,000-resample calibration bootstrap and carry its conditional-uncertainty caveat into the manuscript;
 - extend permutation/bootstrap inference to any further pre-specified model comparisons;
 - update the archived software release and citation version after the study is frozen.
 

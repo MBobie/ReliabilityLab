@@ -887,11 +887,11 @@ This motivates further confidence-threshold and selective-prediction analysis.
 The calibration protocol uses a 90/10 fit/calibration split and is therefore
 distinct from the full-training clean baseline. Brier scores should be
 compared within each dataset because the class counts differ. A paired
-example-level bootstrap with 500 resamples found intervals favouring SVM in
+example-level bootstrap with 5,000 resamples found intervals favouring SVM in
 21/21 ECE and 21/21 Brier comparisons, 16/21 NLL comparisons, and higher
 incorrect-prediction confidence for SVM in 21/21 comparisons. These intervals
 are conditional on the fixed calibration split and selected perturbation
-seeds; repeat with at least 5,000 resamples before publication. See
+seeds. See
 `docs/CALIBRATION_RESULTS.md` and
 `docs/CALIBRATION_BOOTSTRAP_RESULTS.md`.
 

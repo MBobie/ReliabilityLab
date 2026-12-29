@@ -18,11 +18,11 @@ matrix and no perturbation-seed dimension. This is a paired example bootstrap
 conditional on the fitted models, calibration split and selected perturbation
 seeds; it does not resample training data or perturbation seeds.
 
-The current exploratory run used 500 paired bootstrap replicates and
-15 equal-width top-label ECE bins. The intervals are percentile 95% CIs.
-Because 500 replicates provide relatively coarse tail resolution, rerun with
-at least 5,000 replicates before treating the exact interval endpoints as
-final manuscript estimates.
+The final analysis used 5,000 paired bootstrap replicates and 15 equal-width
+top-label ECE bins. The intervals are percentile 95% CIs. For corrupted
+conditions, each resample uses the same test-example indices for both
+classifiers and across the ten matched perturbation seeds; the per-seed
+metrics are averaged within each bootstrap replicate.
 
 ## Paired SVM-minus-Logistic-Regression differences
 
@@ -43,12 +43,12 @@ interpreted within datasets because the number of classes differs.
 
 ## Interpretation
 
-The bootstrap supports the earlier seed-level finding that SVM has lower
-aggregate ECE and Brier scores. NLL is less uniform, particularly under the
-higher-severity conditions. The consistently higher confidence on incorrect
-SVM predictions remains an important caution: better aggregate calibration
-scores do not eliminate high-confidence errors. These results motivate
-confidence-threshold and selective-prediction analyses.
+The 5,000-resample bootstrap supports the earlier seed-level finding that
+SVM has lower aggregate ECE and Brier scores. NLL is less uniform, particularly
+under the higher-severity conditions. The consistently higher confidence on
+incorrect SVM predictions remains an important caution: better aggregate
+calibration scores do not eliminate high-confidence errors. These results
+motivate confidence-threshold and selective-prediction analyses.
 
 The intervals quantify variation over the fixed test examples, conditional
 on the evaluated calibration split and perturbation seeds. They are not
@@ -60,7 +60,7 @@ traffic or natural language variation.
 The source probability archives are included in the classical experiment
 workflow artifact from
 [run #38](https://github.com/MBobie/ReliabilityLab/actions/runs/52480914445)
-(artifact ID 18128640121). The CSV produced by this exploratory bootstrap is
-available as a companion file in the ChatGPT working session; regenerate it
-from the archived probability matrices before publication using the same
-protocol and a larger bootstrap count.
+(artifact ID 18128640121). The 5,000-resample output table is available as
+`calibration_example_bootstrap_5000.csv` in the accompanying analysis
+deliverable. The analysis is conditional on the archived probability
+matrices, fitted models, calibration split and selected perturbation seeds.
