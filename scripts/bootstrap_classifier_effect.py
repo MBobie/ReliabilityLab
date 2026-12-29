@@ -7,6 +7,7 @@ the analysis can be independently audited.
 """
 
 import argparse
+import time
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +20,7 @@ from reliabilitylab.data import (
 from reliabilitylab.metrics.bootstrap import (
     paired_example_bootstrap,
 )
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 from reliabilitylab.models.registry import (
     build_model,
 )
@@ -282,6 +284,7 @@ def main():
     """Run paired LR-versus-SVM example-level bootstrap analyses."""
     args = parse_args()
     validate_args(args)
+    run_start = time.perf_counter()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     args.prediction_dir.mkdir(parents=True, exist_ok=True)
@@ -399,6 +402,37 @@ def main():
     )
     print(f"\nSummary saved: {summary_path}")
     print(f"Per-example scores saved: {example_path}")
+
+    manifest = build_run_manifest(
+        experiment_name="tfidf_classifier_example_level_paired_bootstrap",
+        config={
+            "datasets": args.datasets,
+            "models": [LR_MODEL, SVM_MODEL],
+            "representation": "word TF-IDF",
+            "perturbations": PERTURBATIONS,
+            "requested_severities": args.severities,
+            "perturbation_seeds": PERTURBATION_SEEDS,
+            "bootstrap_resamples": args.n_bootstrap,
+            "bootstrap_seed": args.bootstrap_seed,
+            "resampling_unit": "test example",
+            "perturbed_correctness": "mean across matched perturbation seeds",
+            "confidence_level": 0.95,
+        },
+        dataset={"datasets": args.datasets},
+        model_name=f"{LR_MODEL}_versus_{SVM_MODEL}",
+        extra={
+            "total_wall_seconds": time.perf_counter() - run_start,
+            "summary_path": str(summary_path),
+            "example_scores_path": str(example_path),
+            "raw_prediction_files": [
+                str(args.prediction_dir / f"classifier_example_predictions_{name}.csv.gz")
+                for name in args.datasets
+            ],
+        },
+    )
+    manifest_path = args.output_dir / "classifier_example_bootstrap_manifest.json"
+    write_run_manifest(manifest, manifest_path)
+    print(f"Run manifest saved: {manifest_path}")
 
 
 if __name__ == "__main__":
