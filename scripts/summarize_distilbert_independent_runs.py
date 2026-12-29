@@ -29,7 +29,6 @@ EXPECTED_PERTURBATION_SEEDS = [
 ]
 OLD_ROOT = Path("results/distilbert/multiseed")
 NEW_ROOT = Path("results/distilbert/independent_multiseed")
-OUTPUT_ROOT = NEW_ROOT
 
 
 def seed_directory(
