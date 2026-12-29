@@ -66,6 +66,20 @@ independently trained existing seeds 123 and 2026. It checks
 `reused_existing_model=False`, dataset, model, hyperparameters and the complete
 perturbation-seed set before writing any five-seed summary.
 
+### Training implementation caveat
+
+The original training source code for seeds 123 and 2026 is not present in the
+repository. Their recorded model, dataset and hyperparameters are available,
+but exact optimizer/scheduler, batching and tokenization implementation parity
+cannot be independently verified from the committed metadata. The new runner
+uses a deterministic PyTorch training loop with AdamW, zero-warmup linear
+scheduling, gradient clipping and the same recorded model/hyperparameter
+settings. The five-run summary therefore validates seed independence and the
+recorded configuration, but it cannot prove byte-for-byte or code-path
+equivalence with the two legacy runs. If strict implementation parity is
+required for the final paper, rerun all five seeds with the new runner and
+summarize only those five new runs.
+
 ## Reproducibility and compute notes
 
 The original training metadata reports about 13.6 hours for seed 123 and
