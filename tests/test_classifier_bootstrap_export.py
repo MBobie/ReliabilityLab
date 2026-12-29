@@ -6,7 +6,6 @@ import pytest
 from scripts.bootstrap_classifier_effect import (
     correctness,
     prediction_frame,
-    validate_args,
 )
 
 
