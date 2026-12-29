@@ -273,3 +273,21 @@ Follow-up: 29 December 2026, review-branch head `db3bed699546238619eddc841ca8acd
 4. **HarperValleyBank repeated speaker-held-out analysis:** useful strengthening work; current single held-out split remains limited and inconclusive.
 5. **Local Git pack cleanup:** cannot be verified remotely; the local clone must be checked and cleaned by its owner after backup/push confirmation.
 6. **Paper-ready freeze and release:** remain blocked on the above scientific scope decisions and verified final manuscript tables. PR #1 remains open and unmerged; `main` remains untouched.
+
+
+## 11. Natural-query corpus search update
+
+A targeted source audit is now recorded in `docs/SPONTANEOUS_QUERY_CORPUS_AUDIT.md`.
+The search found the Braun et al. **Chatbot Corpus**: 206 real-user questions
+from a Telegram public-transport chatbot, with two task-intent labels and
+entity annotations (CC BY-SA 3.0). This is a genuine naturally occurring
+query candidate, but it is too small and narrow to serve as the primary
+external reliability benchmark. MSDialog (2,199 dialogs / 10,020 labelled
+utterances) and MANtIS (1,356 labelled dialogues / 6,701 utterances) are
+larger naturally occurring forum/dialogue candidates, but their labels are
+dialogue acts, not the task-intent taxonomy used by the core datasets; MSDialog
+also requires access approval for internal research only. The corpus search is
+therefore materially advanced, but no large, directly comparable spontaneous
+typed task-intent corpus has been established. Candidate-specific licenses,
+user-only filtering, and leakage-safe splits still require implementation and
+review before any candidate can be added to the benchmark suite.
