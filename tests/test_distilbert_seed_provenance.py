@@ -48,3 +48,8 @@ def test_seed_directory_supports_same_runner_only_mode():
     assert seed_directory(123, "combined") == OLD_ROOT / "seed_123"
     assert seed_directory(123, "independent-only") == NEW_ROOT / "seed_123"
     assert seed_directory(42, "combined") == NEW_ROOT / "seed_42"
+    custom_root = tmp_path / "all_five"
+    assert (
+        seed_directory(42, "independent-only", custom_root)
+        == custom_root / "seed_42"
+    )
