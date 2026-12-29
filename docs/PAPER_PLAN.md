@@ -5,9 +5,9 @@
 > SVM, and character TF-IDF + Linear SVM. The core cross-dataset study uses
 > typo, character deletion and word deletion at five severities and ten matched
 > corruption seeds. The review branch adds paired LR–SVM inference, descriptive
-> severity AUC, an example-level bootstrap runner, calibration metrics and
-> evaluator, and run-manifest tooling. The new experiment runners still need to
-> be executed to generate their outputs.
+> severity AUC, and completed example-level LR–SVM bootstrap and calibration
+> experiments. The result tables and methodological notes are in
+> `docs/CLASSIFIER_BOOTSTRAP_RESULTS.md` and `docs/CALIBRATION_RESULTS.md`.
 >
 > **DistilBERT provenance correction:** three seed-labelled result folders
 > (42, 123, 2026) exist, but seed 42 reused the original baseline checkpoint.
