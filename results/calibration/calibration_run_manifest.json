@@ -1,0 +1,145 @@
+{
+  "base_estimator_frozen_before_calibration": true,
+  "calibration_estimator": "sklearn.calibration.CalibratedClassifierCV",
+  "calibration_fraction_of_training_split": 0.1,
+  "calibration_method": "sigmoid",
+  "created_at_utc": "2026-12-29T06:59:07.960792+00:00",
+  "datasets": {
+    "banking77": {
+      "models": {
+        "tfidf_logreg": {
+          "calibration_method": "sigmoid",
+          "n_calibration_examples": 1001,
+          "n_fit_examples": 9002,
+          "probability_archive": "results/calibration/probabilities/banking77_tfidf_logreg.npz"
+        },
+        "tfidf_svm": {
+          "calibration_method": "sigmoid",
+          "n_calibration_examples": 1001,
+          "n_fit_examples": 9002,
+          "probability_archive": "results/calibration/probabilities/banking77_tfidf_svm.npz"
+        }
+      },
+      "n_classes": 77,
+      "n_test": 3080,
+      "n_train_total": 10003
+    },
+    "clinc150": {
+      "models": {
+        "tfidf_logreg": {
+          "calibration_method": "sigmoid",
+          "n_calibration_examples": 1500,
+          "n_fit_examples": 13500,
+          "probability_archive": "results/calibration/probabilities/clinc150_tfidf_logreg.npz"
+        },
+        "tfidf_svm": {
+          "calibration_method": "sigmoid",
+          "n_calibration_examples": 1500,
+          "n_fit_examples": 13500,
+          "probability_archive": "results/calibration/probabilities/clinc150_tfidf_svm.npz"
+        }
+      },
+      "n_classes": 150,
+      "n_test": 4500,
+      "n_train_total": 15000
+    },
+    "hwu64": {
+      "models": {
+        "tfidf_logreg": {
+          "calibration_method": "sigmoid",
+          "n_calibration_examples": 896,
+          "n_fit_examples": 8058,
+          "probability_archive": "results/calibration/probabilities/hwu64_tfidf_logreg.npz"
+        },
+        "tfidf_svm": {
+          "calibration_method": "sigmoid",
+          "n_calibration_examples": 896,
+          "n_fit_examples": 8058,
+          "probability_archive": "results/calibration/probabilities/hwu64_tfidf_svm.npz"
+        }
+      },
+      "n_classes": 64,
+      "n_test": 1076,
+      "n_train_total": 8954
+    }
+  },
+  "ece": "top-label, equal-width bins",
+  "ece_bins": 15,
+  "environment": {
+    "config": {
+      "calibration_fraction": 0.1,
+      "calibration_method": "sigmoid",
+      "datasets": ["banking77", "clinc150", "hwu64"],
+      "ece": "top-label equal-width",
+      "ece_bins": 15,
+      "models": ["tfidf_logreg", "tfidf_svm"],
+      "perturbation_seeds": [1, 7, 21, 42, 84, 123, 256, 512, 1024, 2026],
+      "perturbations": ["typo", "char_delete", "word_delete"],
+      "severities": [0.2, 0.4],
+      "split_seed": 2026,
+      "test_used_for_calibration": false
+    },
+    "created_at_utc": "2026-12-29T06:59:50.422530+00:00",
+    "dataset": {
+      "datasets": ["banking77", "clinc150", "hwu64"]
+    },
+    "experiment": "tfidf_classifier_calibration_under_corruption",
+    "extra": {
+      "condition_summary_path": "results/calibration/calibration_condition_summary.csv",
+      "per_run_results_path": "results/calibration/calibration_per_run.csv",
+      "probability_archives": [
+        "results/calibration/probabilities/banking77_tfidf_logreg.npz",
+        "results/calibration/probabilities/banking77_tfidf_svm.npz",
+        "results/calibration/probabilities/clinc150_tfidf_logreg.npz",
+        "results/calibration/probabilities/clinc150_tfidf_svm.npz",
+        "results/calibration/probabilities/hwu64_tfidf_logreg.npz",
+        "results/calibration/probabilities/hwu64_tfidf_svm.npz"
+      ]
+    },
+    "git": {
+      "commit": "c1f9e2de5d2cd2b8f7d0d95fd164ed987dbc5987",
+      "working_tree_dirty": true
+    },
+    "hardware": {
+      "accelerator": "cpu",
+      "accelerator_name": null,
+      "cuda_version": null,
+      "hostname": "runnervmee2he",
+      "logical_cpu_count": 4,
+      "machine": "x86_64",
+      "peak_cuda_memory_bytes": null,
+      "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+      "processor": null
+    },
+    "memory": {
+      "process_peak_rss_bytes": 1821372416
+    },
+    "model": {
+      "name": "tfidf_logreg_and_tfidf_svm",
+      "parameter_count": null
+    },
+    "schema_version": "1.0",
+    "software": {
+      "datasets": "5.0.1",
+      "numpy": "2.5.2",
+      "pandas": "3.0.5",
+      "python": "3.12.16",
+      "scikit_learn": "1.9.0",
+      "scipy": "1.18.0",
+      "torch": "2.13.0",
+      "transformers": "5.15.0"
+    },
+    "timing": {
+      "inference_examples": null,
+      "inference_examples_per_second": null,
+      "inference_seconds": null,
+      "training_seconds": null
+    }
+  },
+  "fit_calibration_split_seed": 2026,
+  "models": ["tfidf_logreg", "tfidf_svm"],
+  "perturbation_seeds": [1, 7, 21, 42, 84, 123, 256, 512, 1024, 2026],
+  "perturbations": ["typo", "char_delete", "word_delete"],
+  "severities": [0.2, 0.4],
+  "test_split_used_for_fitting_or_calibration": false
+}
