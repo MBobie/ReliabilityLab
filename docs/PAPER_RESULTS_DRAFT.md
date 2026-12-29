@@ -899,3 +899,63 @@ DistilBERT configuration, dataset, corruption mechanisms, and severity level.
 Nevertheless, the consistency across three independent training seeds reduces
 the likelihood that the observed ordering is an artifact of one particular
 DistilBERT training realization.
+
+## 19. Example-level paired classifier bootstrap
+
+A paired 5,000-resample bootstrap was run for word TF-IDF + Linear SVM versus
+word TF-IDF + Logistic Regression on BANKING77, CLINC150 and HWU64. The
+resampling unit was the original test example. Perturbed correctness was
+averaged over the ten matched corruption seeds before examples were resampled.
+The analysis covered typo, character deletion and word deletion at 20% and 40%
+requested severity.
+
+At 20% severity, the mean SVM-minus-Logistic-Regression difference in
+perturbed accuracy was +2.55 percentage points across the nine
+dataset-by-perturbation comparisons; all nine paired 95% bootstrap intervals
+excluded zero. At 40%, the mean difference was +1.82 percentage points and
+eight of nine intervals excluded zero. The only interval including zero was
+HWU64 under typo corruption.
+
+The normalized retention differences were much smaller: +0.08 pp on average
+at 20% and -0.33 pp at 40%. Only two of the 18 retention intervals excluded
+zero: a +0.54 pp SVM advantage for CLINC150 word deletion at 20%, and a
+-1.63 pp SVM disadvantage for HWU64 typo corruption at 40%. The other 16
+intervals crossed zero.
+
+These results support the interpretation that Linear SVM improves absolute
+accuracy but generally does not materially change the normalized degradation
+profile. The intervals are conditional on the fitted models and the selected
+ten perturbation realizations; the 18 bootstrap comparisons have not been
+multiplicity-adjusted. See
+`docs/CLASSIFIER_BOOTSTRAP_RESULTS.md` and
+`results/bootstrap/classifier_example_bootstrap_summary.csv`.
+
+## 20. Calibration and confidence under corruption
+
+A leakage-safe sigmoid calibration experiment was run for both word TF-IDF
+classifiers on all three datasets. For each dataset, 90% of the training split
+was used to fit the base classifier and 10% was reserved for calibration. The
+test set was not used for either operation. Evaluation used clean test inputs
+and the three lexical perturbations at 20% and 40% requested severity, with
+ten matched corruption seeds. Top-label ECE used 15 equal-width bins.
+
+Linear SVM had lower top-label ECE and multiclass Brier score than Logistic
+Regression in all 21 dataset-by-condition comparisons (three clean conditions
+and 18 corrupted conditions). NLL was lower for SVM in 19 of 21 comparisons;
+the two exceptions were HWU64 at 40% typo and word-deletion corruption. SVM
+also had higher clean accuracy in all three datasets and higher mean accuracy
+across the three perturbation families at both severity levels.
+
+An important qualification is that SVM's mean maximum-class confidence on
+incorrect predictions was higher than Logistic Regression's in all 21
+comparisons (mean difference approximately +0.069). Thus, lower aggregate
+ECE and Brier scores do not imply that SVM is never overconfident when wrong.
+This motivates further confidence-threshold and selective-prediction analysis.
+
+The calibration protocol uses a 90/10 fit/calibration split and is therefore
+distinct from the full-training clean baseline. Brier scores should be
+compared within each dataset because the class counts differ. Corrupted
+condition means and standard deviations describe variation across perturbation
+seeds; example-level calibration intervals have not yet been calculated.
+See `docs/CALIBRATION_RESULTS.md` and
+`results/calibration/calibration_paper_summary.csv`.
