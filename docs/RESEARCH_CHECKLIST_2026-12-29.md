@@ -319,3 +319,10 @@ Final repository check for this continuation:
 - The later documentation-only workflow attempts were cancelled by newer commits and do not invalidate the successful runs above.
 
 **Release decision:** do not merge or tag a paper-ready release yet. The remaining GPU replication, human annotation and final scientific scope decisions are substantive, not administrative.
+
+
+## 14. Follow-up work in progress
+
+- Created `docs/HUMAN_PERTURBATION_AUDIT_PROTOCOL.md`: blinded two-annotator protocol, 300-pair stratified sample, judgement categories, agreement analysis and completion gate. **Human annotation has not been performed**; this item remains open until annotators complete the sample and adjudication.
+- Reviewed the HarperValleyBank evaluator and its current design. It selects one stratified speaker-held-out fold from five candidate folds, rather than aggregating repeated held-out folds. Existing result remains a small single-fold null comparison (293 conversations, 12 speakers). A repeated-fold analysis is still outstanding; no new result is claimed.
+- DistilBERT remains the only task requiring GPU execution. Kaggle sign-in setup has been opened for the user. After the user signs in and saves the browser session, use Kaggle GPU runtime to run seeds 7, 42 and 84 and summarize against the two existing independent runs. No GPU job has yet been submitted.
