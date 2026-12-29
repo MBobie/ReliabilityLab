@@ -23,6 +23,19 @@ All notable changes to ReliabilityLab will be documented in this file.
 - reproducibility tests for perturbation generation and severity-AUC utilities
   (review branch: \`analysis/classifier-inference-audit\`).
 
+
+- LR-versus-SVM example-level paired bootstrap runner with raw per-example
+  prediction exports;
+- top-label ECE, multiclass Brier score and NLL utilities plus a leakage-safe
+  calibration evaluation runner;
+- shared experiment run manifests for software, Git, hardware, timing, memory
+  and parameter-count metadata;
+- independent DistilBERT training runner for seeds 7, 42 and 84, plus a
+  provenance-checked five-seed summarizer;
+- GitHub Actions workflow for tests and reproducible statistical outputs;
+- DistilBERT provenance audit correcting the original independent training
+  count from three to two until the additional runs complete.
+
 ### Still planned
 
 - execute the LR-versus-SVM example-level paired bootstrap and review the intervals;
@@ -31,7 +44,7 @@ All notable changes to ReliabilityLab will be documented in this file.
 - reproducible neural/hybrid and second-transformer baselines;
 - extend standardized compute and hardware metadata to all legacy experiment runners;
 - natural/noisy query evaluation and additional perturbation families;
-- common experiment manifest and archived paper-ready release.
+- extend the run manifest to remaining legacy experiment runners and prepare an archived paper-ready release.
 
 ## [0.1.0] - 2026-08-17
 
