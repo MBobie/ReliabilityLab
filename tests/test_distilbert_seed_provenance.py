@@ -3,7 +3,12 @@
 import pandas as pd
 import pytest
 
-from scripts.summarize_distilbert_independent_runs import validate_training_info
+from scripts.summarize_distilbert_independent_runs import (
+    NEW_ROOT,
+    OLD_ROOT,
+    seed_directory,
+    validate_training_info,
+)
 
 
 def write_training_info(path, reused):
@@ -37,3 +42,9 @@ def test_provenance_validator_rejects_reused_checkpoint(tmp_path):
     write_training_info(tmp_path, True)
     with pytest.raises(ValueError, match="reused an existing checkpoint"):
         validate_training_info(42, tmp_path)
+
+
+def test_seed_directory_supports_same_runner_only_mode():
+    assert seed_directory(123, "combined") == OLD_ROOT / "seed_123"
+    assert seed_directory(123, "independent-only") == NEW_ROOT / "seed_123"
+    assert seed_directory(42, "combined") == NEW_ROOT / "seed_42"
