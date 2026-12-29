@@ -305,3 +305,17 @@ MiniLM 80.37% corrupted accuracy / 86.49% retention; character SVM 83.71% /
 second successful run. The later duplicate rerun #28 was cancelled by a newer
 commit; run #25 remains the inspected successful run and is sufficient for the
 current reproducibility check.
+
+
+## 13. Branch and PR safety check
+
+Final repository check for this continuation:
+
+- Review branch head: `aa67c8f76c1b2f0dd8d797d363366a66b0a4a365`.
+- Compared with main: **167 commits ahead, 0 behind**. Merge base and main remain `54ee6c11c6078b036a3f26cd4bc30b1e39800064`.
+- PR #1 remains **open and unmerged**: https://github.com/MBobie/ReliabilityLab/pull/1.
+- No commits were made to main. The commits after the last successful code-validation head `db3bed699546238619eddc841ca8acd3de1bdb92` update documentation only; no scripts, model code, tests, dependencies or workflow definitions changed after that validated code head.
+- CI #180 and NLU Evaluation Data run #2 passed on `db3bed...`; Classical, Hybrid, Bitext and HarperValleyBank runs at that same code head passed. MiniLM run #25 passed and its uploaded outputs were inspected. A later duplicate MiniLM run was cancelled by superseding commits, not failed.
+- The later documentation-only workflow attempts were cancelled by newer commits and do not invalidate the successful runs above.
+
+**Release decision:** do not merge or tag a paper-ready release yet. The remaining GPU replication, human annotation and final scientific scope decisions are substantive, not administrative.
