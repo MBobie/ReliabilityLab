@@ -74,10 +74,10 @@ The branch \`analysis/classifier-inference-audit\` adds:
   seed and post-hoc comparison scripts.
 
 The earlier GitHub Actions run #119 passed pytest and both statistical-output
-regeneration checks. The current branch also has new CI runs for the expanded
-test suite, hybrid matrix and Bitext evaluation; their final results are
-pending review. The classical experiment workflow run #7 completed the
-classifier bootstrap and calibration study.
+regeneration checks. The expanded CI run #156 passed. Hybrid matrix run #28, Bitext evaluation
+run #21, HarperValleyBank ASR run #7 and classical experiment run #25 all
+completed successfully. The frozen MiniLM representation matrix run #4 is
+still executing and must be reviewed before its results are used.
 ## 3. Main results now supported
 
 ### Classifier effect: word TF-IDF held fixed
@@ -128,10 +128,10 @@ five-independent-seed summary.
 | High | Calibration | Completed on all three datasets with sigmoid calibration, a 90/10 training/calibration split and untouched test sets. Results are in `results/calibration/calibration_paper_summary.csv` and `docs/CALIBRATION_RESULTS.md`; full probabilities are in the workflow artifact. |
 | High | More neural training seeds | Only two of the three original seed-labelled runs are independent. The new runner adds seeds 7, 42 and 84; execute them to complete five verified independent runs. |
 | High | Compute tracking | Shared manifests are integrated into baseline, generic and legacy robustness, legacy TF-IDF baseline, legacy DistilBERT, hybrid and Bitext runners, plus post-hoc comparison scripts. Historical runs remain unverifiable retroactively. |
-| Medium | Hybrid/neural baseline | Hybrid word+character TF-IDF Linear SVM is integrated into a paired three-dataset matrix. Full workflow results are pending; it is a hybrid classical baseline, not a neural network. |
+| Medium | Hybrid/neural baseline | Hybrid word+character TF-IDF Linear SVM matrix completed across all three datasets, seven perturbation/control families, two severities and ten matched seeds. It outperforms word-only SVM in all 42 accuracy comparisons, but is 0.92 pp lower on average than character-only SVM. It is a hybrid classical baseline, not a neural network. See `docs/HYBRID_BASELINE_RESULTS.md`. |
 | Medium | Second transformer | Only DistilBERT is present in the current transformer study. |
-| Medium | Stronger uncertainty analysis | Example-level bootstrap covers representation and classifier effects. Example-level paired sign-flip permutation tests are implemented for hybrid-versus-component comparisons; full matrix results and review are pending. |
-| Medium | Additional perturbations | Keyboard-neighbour, repeated-character, punctuation-burst and case-control generators are implemented and tested. The hybrid matrix evaluates them alongside the original three families; workflow results are pending. Semantic preservation is not assumed. Naturally collected noisy queries remain outstanding. |
+| Medium | Stronger uncertainty analysis | Example-level bootstrap covers representation and classifier effects. Example-level paired sign-flip permutation tests were executed for hybrid-versus-component comparisons with 5,000 permutations and Holm correction. See the hybrid result artifact and `docs/HYBRID_BASELINE_RESULTS.md`. |
+| Medium | Additional perturbations | Keyboard-neighbour, repeated-character, punctuation-burst and case-control generators were evaluated in the completed hybrid matrix. They remain synthetic and do not establish semantic preservation. Naturally collected noisy queries remain outstanding. |
 | Medium | Experiment metadata | Run manifests are integrated into baseline, robustness, legacy TF-IDF and DistilBERT runners, hybrid and Bitext experiments, and post-hoc comparison scripts. Historical runs cannot be retroactively assigned missing hardware/timing data. |
 | Medium | Severity reporting | Descriptive AUC code, output and tests are added; CI run #119 passed both statistical-output regeneration checks. |
 | Documentation | Manuscript correction | README and CHANGELOG are updated on the review branch. The earlier DistilBERT three-seed section in `docs/PAPER_RESULTS_DRAFT.md` is superseded by `docs/DISTILBERT_SEED_AUDIT.md` until the five-seed summary is generated. |
@@ -169,10 +169,18 @@ pushed or backed up.
 3. Review the hybrid three-dataset results and example-level permutation
    comparisons when the workflow completes.
 4. Review the Bitext tagged synthetic-variation results; keep them separate
-   from naturally collected noisy-query claims.
-5. Find a genuinely naturally collected, intent-labelled noisy-query corpus.
+   from naturally collected noisy-query claims. Completed run #21 yielded
+   235,261 filtered evaluation utterances across 27 intents; see
+   `docs/BITEXT_TAGGED_VARIATION_RESULTS.md`.
+5. Review HarperValleyBank results as a preliminary transcript-only check.
+   All model/source conditions tied at 99.66% accuracy on the 293-conversation
+   held-out fold, so the null difference is inconclusive; see
+   `docs/HARPER_VALLEY_ASR_RESULTS.md`.
+5. Review the frozen MiniLM run #4 and include it only if its complete output
+   artifact and protocol checks pass.
+6. Find a genuinely naturally collected, intent-labelled noisy-query corpus.
    Do not mislabel Bitext as natural: Bitext describes its data as synthetic.
-6. Evaluate a second transformer under a matched protocol if compute permits.
+7. Evaluate a second transformer under a matched protocol if compute permits.
 7. Inspect semantic/label preservation for the new perturbations and consider
    calibration-metric example-level intervals if required by the target venue.
 8. Refresh manuscript tables and figures from verified results, then freeze
