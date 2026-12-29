@@ -225,7 +225,8 @@ def run_experiment(args):
                 },
             )
             manifest_path = (
-                Path("results/manifests")
+                args.output_dir
+                / "manifests"
                 / f"{dataset_name}_{model_name}_extended_noise.json"
             )
             write_run_manifest(manifest, manifest_path)
