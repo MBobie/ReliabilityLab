@@ -84,8 +84,8 @@ use the summarizer's `--source-mode independent-only` option.
 For a strict same-runner five-seed analysis, execute:
 
 ```bash
-uv run python scripts/train_distilbert_independent_seeds.py --seeds 7 42 84 123 2026
-uv run python scripts/summarize_distilbert_independent_runs.py --source-mode independent-only
+uv run python scripts/train_distilbert_independent_seeds.py --seeds 7 42 84 123 2026 --output-root results/distilbert/independent_all_five
+uv run python scripts/summarize_distilbert_independent_runs.py --source-mode independent-only --new-root results/distilbert/independent_all_five
 ```
 
 This writes a separate `distilbert_independent_only_summary.csv` and does not
