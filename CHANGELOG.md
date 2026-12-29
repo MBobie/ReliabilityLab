@@ -32,7 +32,9 @@ All notable changes to ReliabilityLab will be documented in this file.
   and parameter-count metadata;
 - independent DistilBERT training runner for seeds 7, 42 and 84, plus a
   provenance-checked five-seed summarizer;
-- GitHub Actions workflow for tests and reproducible statistical outputs;
+- GitHub Actions CI workflow for tests and reproducible statistical outputs;
+- separate GitHub Actions workflow to run the classifier bootstrap and
+  calibration experiments and upload their outputs as artifacts;
 - DistilBERT provenance audit correcting the original independent training
   count from three to two until the additional runs complete.
 
