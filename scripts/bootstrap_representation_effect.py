@@ -16,9 +16,9 @@ from reliabilitylab.models.registry import (
     build_model,
 )
 from reliabilitylab.perturbations import (
-from reliabilitylab.metadata import build_run_manifest, write_run_manifest
     perturb_texts_probabilistic,
 )
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 
 DATASETS = [
     "banking77",
