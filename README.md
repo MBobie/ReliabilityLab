@@ -154,6 +154,15 @@ outperformed word-only in all 42 after Holm correction; hybrid was lower than
 character-only by an average of 0.92 pp. See
 `docs/HYBRID_BASELINE_RESULTS.md`.
 
+### Natural-query dataset audit
+
+A source audit identifies HarperValleyBank as a paired human/ASR transcript
+source, NLU Evaluation Corpora as a small user-generated external set, and
+MSDialog as a larger user-generated forum corpus with controlled access and
+multi-label dialogue-act annotations. None is a perfect drop-in typed noisy
+query benchmark. See `docs/NATURAL_QUERY_DATASET_AUDIT.md` before selecting
+an external dataset or making natural-noise claims.
+
 ### External evaluations
 
 The Bitext tagged-variation evaluation completed on 235,261 deduplicated
