@@ -19,7 +19,7 @@ benchmark. It is not a checklist for VisionReliabilityLab.
 | Cross-dataset summaries | Clean performance, perturbed performance, retention and paired-run CSVs are present. |
 | Figures | LR-versus-SVM and word-versus-character figures, cross-dataset figures and severity figures are committed. |
 | Example-level uncertainty | A paired 5,000-resample example bootstrap is present for the representation comparison at 20% and 40% severity. |
-| Transformer replication | DistilBERT has three BANKING77 training seeds (42, 123 and 2026), each evaluated under the matched 20% corruption protocol. |
+| Transformer replication | Three seed-labelled folders exist (42, 123 and 2026), but seed 42 reused the baseline checkpoint. Only seeds 123 and 2026 are verified independent fine-tuning runs. See `docs/DISTILBERT_SEED_AUDIT.md`. |
 | Manuscript groundwork | \`docs/PAPER_PLAN.md\` and \`docs/PAPER_RESULTS_DRAFT.md\` contain research questions, results and limitations. |
 | Citation and environment | \`CITATION.cff\`, \`pyproject.toml\`, \`.python-version\` and \`uv.lock\` are present. |
 
@@ -89,17 +89,17 @@ stronger full-paper comparison.
 
 | Priority | Item | What is missing |
 |---|---|---|
-| High | LR-versus-SVM example-level paired bootstrap | Per-example paired predictions are not committed. The current paired-run CSV supports inference over corruption seeds only. |
-| High | Calibration | No completed ECE, multiclass Brier, NLL or confidence-under-corruption analysis is present. Save probabilities/logits for clean and corrupted test inputs first. |
-| High | More neural training seeds | DistilBERT currently has three seeds on BANKING77; target at least five, preferably ten if compute permits. |
-| High | Compute tracking | Runtime fields exist for some DistilBERT runs, but hardware/device, inference throughput, parameter count and peak memory are not standardized across all models. |
+| High | LR-versus-SVM example-level paired bootstrap | The runner now exports per-example predictions and computes paired bootstrap intervals; it still needs to be executed and its outputs reviewed. |
+| High | Calibration | Metrics and a leakage-safe runner are implemented. The probability archives and result tables still need to be generated and reviewed. |
+| High | More neural training seeds | Only two of the three original seed-labelled runs are independent. The new runner adds seeds 7, 42 and 84; execute them to complete five verified independent runs. |
+| High | Compute tracking | Shared manifests now capture software, Git, hardware, timing, model parameter count and process peak RSS for new baseline and DistilBERT runs. Older experiment scripts still need to emit them consistently. |
 | Medium | Hybrid/neural baseline | A reproducible neural or hybrid baseline is not integrated into the three-dataset matrix. |
 | Medium | Second transformer | Only DistilBERT is present in the current transformer study. |
 | Medium | Stronger uncertainty analysis | No permutation analysis is present. Example-level bootstrap currently covers representation, not classifier effect. |
 | Medium | Additional perturbations | The core cross-dataset study uses three lexical perturbations. Keyboard-neighbour, repeated-character, semantic-preserving and naturally noisy inputs remain untested. |
-| Medium | Experiment metadata | A common run manifest with package versions, hardware, Git SHA, timestamps and configuration is not yet consistently emitted. |
-| Medium | Severity reporting | The new branch adds descriptive AUC; this must be reviewed and tested before merging. |
-| Documentation | README and changelog | The current README and CHANGELOG still describe the earlier BANKING77-only scope and list CLINC150, HWU64 and Linear SVM as planned even though they are implemented. |
+| Medium | Experiment metadata | A shared run-manifest utility exists; integrate it into the remaining legacy experiment runners. |
+| Medium | Severity reporting | Descriptive AUC code, output and tests are added. The automated test and regeneration workflow still needs a confirmed successful run. |
+| Documentation | Manuscript correction | README and CHANGELOG are updated on the review branch. The earlier DistilBERT three-seed section in `docs/PAPER_RESULTS_DRAFT.md` is superseded by `docs/DISTILBERT_SEED_AUDIT.md` until the five-seed summary is generated. |
 | Release | Versioned release | \`CITATION.cff\` still identifies version 0.1.0 dated 17 August 2026. Update it only after the paper-ready configuration is frozen and an archived release is prepared. |
 
 ## 5. Repository and Git cleanup
