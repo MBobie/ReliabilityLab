@@ -16,6 +16,9 @@ from .tfidf_logreg import (
 from .tfidf_svm import (
     build_tfidf_svm,
 )
+from .word_char_tfidf_svm import (
+    build_word_char_tfidf_svm,
+)
 
 __all__ = [
     "available_models",
@@ -23,5 +26,6 @@ __all__ = [
     "build_model",
     "build_tfidf_logreg",
     "build_tfidf_svm",
+    "build_word_char_tfidf_svm",
     "load_distilbert_components",
 ]
