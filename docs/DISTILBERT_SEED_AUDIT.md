@@ -111,4 +111,4 @@ seed-labelled folders as three independently fine-tuned models. The earlier
 three-seed statements and training-seed SDs in
 `docs/PAPER_RESULTS_DRAFT.md` are superseded by this audit. Once the five-run
 summary exists, regenerate the manuscript table from
-`distilbert_independent_multiseed_summary.csv`.
+`distilbert_combined_independent_summary.csv`.
