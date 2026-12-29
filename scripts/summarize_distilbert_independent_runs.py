@@ -1,11 +1,11 @@
-"""Summarize only independently trained DistilBERT BANKING77 runs.
+"""Summarize five independent DistilBERT BANKING77 training seeds.
 
-The original seed-42 record reused the baseline checkpoint and is deliberately
-excluded. This summary combines independently trained seeds 123 and 2026 from
-the original multi-seed folder with newly trained seeds 7, 42 and 84 from the
-independent_multiseed folder.
+The default combined mode uses independent legacy seeds 123 and 2026 plus
+newly trained seeds 7, 42 and 84. The independent-only mode reads all five
+seeds from the new runner's output folder for strict implementation parity.
 """
 
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -32,8 +32,10 @@ NEW_ROOT = Path("results/distilbert/independent_multiseed")
 OUTPUT_ROOT = NEW_ROOT
 
 
-def seed_directory(seed: int) -> Path:
-    """Resolve the audited source directory for one independent training seed."""
+def seed_directory(seed: int, source_mode: str = "combined") -> Path:
+    """Resolve one seed directory for combined or same-runner-only analysis."""
+    if source_mode == "independent-only":
+        return NEW_ROOT / f"seed_{seed}"
     if seed in OLD_RUN_SEEDS:
         return OLD_ROOT / f"seed_{seed}"
     return NEW_ROOT / f"seed_{seed}"
@@ -79,9 +81,12 @@ def validate_training_info(seed: int, directory: Path) -> pd.Series:
     return row
 
 
-def load_and_validate_runs(seed: int) -> tuple[pd.DataFrame, pd.Series]:
+def load_and_validate_runs(
+    seed: int,
+    source_mode: str = "combined",
+) -> tuple[pd.DataFrame, pd.Series]:
     """Load and validate one seed's training metadata and evaluation records."""
-    directory = seed_directory(seed)
+    directory = seed_directory(seed, source_mode)
     training_info = validate_training_info(seed, directory)
 
     evaluation_path = directory / "evaluation_runs.csv"
@@ -143,19 +148,27 @@ def sample_sd(values) -> float:
     return float(np.std(values, ddof=1)) if values.size >= 2 else float("nan")
 
 
-def build_per_seed_summary() -> tuple[pd.DataFrame, pd.DataFrame]:
+def build_per_seed_summary(
+    source_mode: str = "combined",
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Build one row per training seed and condition."""
     rows = []
     training_metadata = []
 
     for seed in ALL_SEEDS:
-        evaluation, training_info = load_and_validate_runs(seed)
+        evaluation, training_info = load_and_validate_runs(seed, source_mode)
         training_metadata.append(
             {
                 "training_seed": seed,
                 "training_seconds": float(training_info["training_seconds"]),
                 "training_loss": float(training_info["training_loss"]),
                 "reused_existing_model": False,
+                "training_implementation": str(
+                    training_info.get(
+                        "training_implementation",
+                        "legacy_source_not_recorded",
+                    )
+                ),
             }
         )
 
@@ -243,19 +256,49 @@ def build_training_seed_summary(per_seed: pd.DataFrame) -> pd.DataFrame:
 
 def main():
     """Create the audited five-independent-seed summary."""
-    per_seed, training_metadata = build_per_seed_summary()
+    parser = argparse.ArgumentParser(
+        description="Summarize five independent DistilBERT training seeds."
+    )
+    parser.add_argument(
+        "--source-mode",
+        choices=["combined", "independent-only"],
+        default="combined",
+        help=(
+            "combined uses independent legacy seeds 123/2026 plus new seeds "
+            "7/42/84; independent-only requires all five seeds from the new "
+            "training runner."
+        ),
+    )
+    args = parser.parse_args()
+
+    per_seed, training_metadata = build_per_seed_summary(args.source_mode)
+    if args.source_mode == "independent-only":
+        implementations = set(training_metadata["training_implementation"])
+        if len(implementations) != 1:
+            raise ValueError(
+                "Independent-only mode requires the same recorded training "
+                f"implementation for all seeds; found {sorted(implementations)}."
+            )
     aggregate = build_training_seed_summary(per_seed)
 
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
-    per_seed_path = OUTPUT_ROOT / "distilbert_independent_seed_results.csv"
-    aggregate_path = OUTPUT_ROOT / "distilbert_independent_multiseed_summary.csv"
-    metadata_path = OUTPUT_ROOT / "distilbert_independent_training_metadata.csv"
+    suffix = (
+        "independent_only"
+        if args.source_mode == "independent-only"
+        else "combined_independent"
+    )
+    per_seed_path = OUTPUT_ROOT / f"distilbert_{suffix}_seed_results.csv"
+    aggregate_path = OUTPUT_ROOT / f"distilbert_{suffix}_summary.csv"
+    metadata_path = OUTPUT_ROOT / f"distilbert_{suffix}_training_metadata.csv"
 
     per_seed.to_csv(per_seed_path, index=False)
     aggregate.to_csv(aggregate_path, index=False)
     training_metadata.to_csv(metadata_path, index=False)
 
-    print("DISTILBERT — FIVE VERIFIED INDEPENDENT TRAINING SEEDS")
+    print(
+        "DISTILBERT — FIVE VERIFIED INDEPENDENT TRAINING SEEDS "
+        f"(source mode: {args.source_mode})"
+    )
     display = aggregate.copy()
     for column in [
         "mean_accuracy",
