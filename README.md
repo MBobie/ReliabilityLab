@@ -156,12 +156,14 @@ character-only by an average of 0.92 pp. See
 
 ### Natural-query dataset audit
 
-A source audit identifies HarperValleyBank as a paired human/ASR transcript
-source, NLU Evaluation Corpora as a small user-generated external set, and
-MSDialog as a larger user-generated forum corpus with controlled access and
-multi-label dialogue-act annotations. None is a perfect drop-in typed noisy
-query benchmark. See `docs/NATURAL_QUERY_DATASET_AUDIT.md` before selecting
-an external dataset or making natural-noise claims.
+A source audit identifies NLU Evaluation Data as the strongest open
+human-elicited typed-query candidate: after quality filtering it has 24,966
+utterances, 68 scenario-intent labels, and paired original/normalized text.
+It is prompted Mechanical Turk data, not spontaneous production traffic.
+HarperValleyBank provides paired human/ASR transcripts; NLU Evaluation
+Corpora are small; MSDialog is larger but access-controlled and multi-label.
+See `docs/NATURAL_QUERY_DATASET_AUDIT.md` before selecting an external dataset
+or making natural-noise claims.
 
 ### External evaluations
 
@@ -338,8 +340,10 @@ The following work remains before a stronger full empirical paper:
 - evaluate a second transformer architecture under a matched protocol; (the
   frozen MiniLM baseline is complete, but another encoder or fine-tuned
   transformer remains a distinct experiment);
-- locate a naturally collected, intent-labelled noisy-query corpus; the Bitext external set is synthetic and must not be presented as natural data;
+- evaluate NLU Evaluation Data as a separate human-elicited external benchmark using paired original and normalized text; do not describe it as spontaneous production traffic;
+- continue searching for spontaneously occurring, intent-labelled typed-query data; Bitext remains synthetic and must not be presented as natural data;
 - inspect representative examples and label preservation for the new synthetic perturbations;
+- increase the exploratory calibration bootstrap from 500 to at least 5,000 paired resamples before final manuscript reporting;
 - extend permutation/bootstrap inference to any further pre-specified model comparisons;
 - update the archived software release and citation version after the study is frozen.
 

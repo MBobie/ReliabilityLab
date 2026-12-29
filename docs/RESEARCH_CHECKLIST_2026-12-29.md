@@ -73,15 +73,14 @@ The branch \`analysis/classifier-inference-audit\` adds:
 - Expanded manifests in the legacy robustness, TF-IDF baseline, DistilBERT
   seed and post-hoc comparison scripts.
 
-The earlier GitHub Actions run #119 passed pytest and both statistical-output
-regeneration checks. The latest expanded CI run #169 passed. The latest
-classical experiment run #38, HarperValleyBank ASR run #20, Bitext evaluation
-run #34 and frozen MiniLM matrix run #17 completed successfully. Hybrid
-matrix run #41 stopped at the HWU64 dataset download after Hugging Face
-returned HTTP 429 (API rate limit); the failure was external to the model
-code, and a failed-job rerun has been requested. Earlier hybrid run #28
-completed successfully and remains the source for the reported hybrid
-results.
+The latest full validation on the current PR head is CI run #172 (passed).
+Classical experiment run #41, HarperValleyBank ASR run #23, Bitext run #37
+and hybrid matrix run #44 also passed. Hybrid run #44 reproduced all four
+result CSVs from earlier successful run #28 exactly; the prior HTTP 429 was
+transient and is resolved. Frozen MiniLM run #17 completed successfully and
+produced the results documented in `docs/MINILM_FROZEN_BASELINE_RESULTS.md`;
+a later duplicate run is still queued/in progress because the workflow
+serializes CPU jobs.
 ## 3. Main results now supported
 
 ### Classifier effect: word TF-IDF held fixed
@@ -129,15 +128,15 @@ five-independent-seed summary.
 | Priority | Item | What is missing |
 |---|---|---|
 | High | LR-versus-SVM example-level paired bootstrap | Completed on all three datasets, both severities and ten matched perturbation seeds. Results are in `results/bootstrap/classifier_example_bootstrap_summary.csv` and `docs/CLASSIFIER_BOOTSTRAP_RESULTS.md`. |
-| High | Calibration | Completed on all three datasets with sigmoid calibration, a 90/10 training/calibration split and untouched test sets. Results are in `results/calibration/calibration_paper_summary.csv` and `docs/CALIBRATION_RESULTS.md`; full probabilities are in the workflow artifact. |
+| High | Calibration | Completed on all three datasets with sigmoid calibration, a 90/10 training/calibration split and untouched test sets. A paired example-level bootstrap has also been run with 500 resamples; ECE and Brier intervals favour SVM in 21/21 conditions, NLL in 16/21, while incorrect-prediction confidence is higher in 21/21. Increase to at least 5,000 resamples before publication. See `docs/CALIBRATION_BOOTSTRAP_RESULTS.md`. |
 | High | More neural training seeds | Only two of the three original seed-labelled runs are independent. The new runner adds seeds 7, 42 and 84; execute them to complete five verified independent runs. |
-| High | Compute tracking | Shared manifests are integrated into baseline, generic and legacy robustness, legacy TF-IDF baseline, legacy DistilBERT, hybrid and Bitext runners, plus post-hoc comparison scripts. Historical runs remain unverifiable retroactively. |
-| Medium | Hybrid/neural baseline | Hybrid word+character TF-IDF Linear SVM matrix completed across all three datasets, seven perturbation/control families, two severities and ten matched seeds. It outperforms word-only SVM in all 42 accuracy comparisons, but is 0.92 pp lower on average than character-only SVM. It is a hybrid classical baseline, not a neural network. See `docs/HYBRID_BASELINE_RESULTS.md`. |
+| High | Compute tracking | All current computational entry points under `scripts/` (baseline, robustness, TF-IDF, DistilBERT, hybrid, Bitext, calibration, HarperValleyBank and post-hoc comparison/summarization) write run manifests. Plot-only scripts and the 20 historical notebook scripts do not; they are retained as historical/exploratory artifacts and are not canonical experiment entry points. Historical runs remain unverifiable retroactively. |
+| Medium | Hybrid/neural baseline | Hybrid word+character TF-IDF Linear SVM matrix completed across all three datasets, seven perturbation/control families, two severities and ten matched seeds. It outperforms word-only SVM in all 42 accuracy comparisons, but is 0.92 pp lower on average than character-only SVM. Latest run #44 reproduced earlier run #28 outputs exactly. It is a hybrid classical baseline, not a neural network. See `docs/HYBRID_BASELINE_RESULTS.md`. |
 | Medium | Second transformer | The frozen `sentence-transformers/all-MiniLM-L6-v2` embedding + Linear SVM baseline completed on all three datasets in CPU workflow run #17. Clean accuracy averaged 92.91%; at 20% corruption, mean accuracy was 80.37% and retention 86.49%, below character and hybrid TF-IDF on average. It is a frozen representation baseline, not a fine-tuned transformer. See `docs/MINILM_FROZEN_BASELINE_RESULTS.md`. |
 | Medium | Stronger uncertainty analysis | Example-level bootstrap covers representation, classifier and calibration effects. Calibration intervals currently use 500 paired resamples and should be regenerated with at least 5,000 before publication. Hybrid-versus-component example-level sign-flip tests used 5,000 permutations and Holm correction. See `docs/CALIBRATION_BOOTSTRAP_RESULTS.md` and `docs/HYBRID_BASELINE_RESULTS.md`. |
-| Medium | Natural noisy-query corpus | Candidate source audit completed in `docs/NATURAL_QUERY_DATASET_AUDIT.md`. HarperValleyBank and user-generated forum/query sources have important modality, taxonomy, size or access constraints; a fully compatible naturally collected noisy typed-query benchmark remains outstanding. |
+| Medium | Natural noisy-query corpus | NLU Evaluation Data is a strong open human-elicited typed-query candidate with 24,966 quality-screened utterances, 68 scenario-intent labels and paired original/normalized text. It is prompted MTurk data, not spontaneous production traffic. A contributor-held-out evaluation is a promising next experiment; low-support labels and repeated prompt templates require explicit handling. A spontaneous production-query corpus remains outstanding. See `docs/NATURAL_QUERY_DATASET_AUDIT.md`. |
 | Medium | Additional perturbations | Keyboard-neighbour, repeated-character, punctuation-burst and case-control generators were evaluated in the completed hybrid matrix. They remain synthetic and do not establish semantic preservation. Naturally collected noisy queries remain outstanding. |
-| Medium | Experiment metadata | Run manifests are integrated into baseline, robustness, legacy TF-IDF and DistilBERT runners, hybrid and Bitext experiments, and post-hoc comparison scripts. Historical runs cannot be retroactively assigned missing hardware/timing data. |
+| Medium | Experiment metadata | All current canonical computational runners and post-hoc analyses under `scripts/` emit manifests. Historical notebooks are not retrofitted; historical runs cannot be retroactively assigned missing hardware/timing data. |
 | Medium | Severity reporting | Descriptive AUC code, output and tests are added; CI run #119 passed both statistical-output regeneration checks. |
 | Documentation | Manuscript correction | README and CHANGELOG are updated on the review branch. The earlier DistilBERT three-seed section in `docs/PAPER_RESULTS_DRAFT.md` is superseded by `docs/DISTILBERT_SEED_AUDIT.md` until the five-seed summary is generated. |
 | Release | Versioned release | \`CITATION.cff\` still identifies version 0.1.0 dated 17 August 2026. Update it only after the paper-ready configuration is frozen and an archived release is prepared. |
@@ -168,29 +167,23 @@ pushed or backed up.
 
 ## 6. Recommended next sequence
 
-1. Train new DistilBERT seeds 7, 42 and 84, then run the five-seed validation
-   script. This requires suitable local GPU or equivalent compute.
-2. Extend run manifests to the remaining legacy experiment scripts.
-3. Review the hybrid three-dataset results and example-level permutation
-   comparisons when the workflow completes.
-4. Review the Bitext tagged synthetic-variation results; keep them separate
-   from naturally collected noisy-query claims. Completed run #21 yielded
-   235,261 filtered evaluation utterances across 27 intents; see
-   `docs/BITEXT_TAGGED_VARIATION_RESULTS.md`.
-5. Review HarperValleyBank results as a preliminary transcript-only check.
-   All model/source conditions tied at 99.66% accuracy on the 293-conversation
-   held-out fold, so the null difference is inconclusive; see
-   `docs/HARPER_VALLEY_ASR_RESULTS.md`.
-5. Include the completed frozen MiniLM results with the limitations in
-   `docs/MINILM_FROZEN_BASELINE_RESULTS.md`; do not generalize beyond the
-   frozen encoder and tested 20% lexical corruptions.
-6. Find a genuinely naturally collected, intent-labelled noisy-query corpus.
-   Do not mislabel Bitext as natural: Bitext describes its data as synthetic.
-7. Evaluate a second transformer under a matched protocol if compute permits.
-7. Inspect semantic/label preservation for the new perturbations and consider
-   calibration-metric example-level intervals if required by the target venue.
-8. Refresh manuscript tables and figures from verified results, then freeze
+1. Train DistilBERT seeds 7, 42 and 84, then run the five-independent-seed
+   validation script. This requires suitable GPU compute.
+2. Re-run the paired calibration example bootstrap with at least 5,000
+   resamples before final manuscript reporting.
+3. Evaluate NLU Evaluation Data as a separate human-elicited external
+   benchmark using contributor-held-out folds and paired original versus
+   normalized text. Report low-support labels and prompt overlap; do not call
+   it spontaneous production traffic.
+4. Complete a human review of representative synthetic perturbations to
+   estimate semantic/intent-label preservation, especially for word deletion
+   and higher severities.
+5. Continue searching for spontaneously occurring typed user-query data
+   with compatible intent labels; the NLU Evaluation Data corpus is elicited,
+   not production traffic.
+6. Refresh manuscript tables and figures from verified outputs, then freeze
    the citation version and archived release.
+
 ## 7. Interpretation guardrails
 
 Do not claim that classical models or character TF-IDF are universally more
@@ -202,27 +195,26 @@ not a single universal reliability score.
 
 ## 8. Verification update: 29 December 2026
 
-The following latest workflow outcomes supersede older pending/cancelled
-status statements above:
+The following outcomes are verified on the current PR head
+(`be9b597093e78a9f22987181b85fd574d11d0511`):
 
 | Workflow | Run | Outcome | Notes |
 |---|---:|---|---|
-| CI | #169 | Passed | Full tests and reproducible statistical-output checks. |
-| Frozen MiniLM baseline | #17 | Passed | Complete artifact 18129094697; see MiniLM results document. |
-| Classical experiments | #38 | Passed | Artifact 18128640121 includes classifier bootstrap, calibration metrics and probability archives. |
-| HarperValleyBank ASR | #20 | Passed | Completed transcript-only evaluation. |
-| Bitext tagged variation | #34 | Passed | Completed synthetic tagged-variation evaluation. |
-| Hybrid baseline matrix | #41 | Failed at data loading | Hugging Face returned HTTP 429 while resolving HWU64. This is a transient API rate-limit failure, not a model/test assertion failure. A failed-job rerun was requested. Earlier successful run #28 remains valid. |
+| CI | #172 | Passed | Full tests and statistical-output regeneration checks. |
+| Classical experiments | #41 | Passed | Full probability and calibration artifacts. |
+| HarperValleyBank ASR | #23 | Passed | Transcript-only evaluation completed. |
+| Bitext tagged variation | #37 | Passed | Synthetic tagged-variation evaluation completed. |
+| Hybrid baseline matrix | #44 | Passed | All summary, paired-comparison, permutation and run-level CSVs exactly match earlier successful run #28. |
+| Frozen MiniLM baseline | #17 | Passed | Complete artifact 18129094697; run #18 is still executing and run #20 is queued due serialized CPU workflow concurrency. |
 
-The calibration example-level bootstrap has been completed as an exploratory
-500-resample paired analysis. It supports the ECE/Brier direction in all 21
-conditions and the incorrect-prediction confidence caution in all 21. Repeat
-with at least 5,000 resamples before final paper reporting.
+The calibration example-level bootstrap is an exploratory 500-resample paired
+analysis. It supports the ECE/Brier direction in all 21 conditions and the
+incorrect-prediction confidence caution in all 21; NLL favours SVM in 16/21
+intervals. Repeat with at least 5,000 resamples before final paper reporting.
 
-The MiniLM result is complete but is not fine-tuned. Its clean accuracy lead
-does not carry through to normalized corruption retention. The current
-highest-value outstanding work is therefore: (1) rerun calibration bootstrap
-at 5,000+ resamples; (2) execute the three additional independent DistilBERT
-seeds with GPU access; (3) obtain a compatible naturally collected noisy
-intent-query dataset; and (4) complete the hybrid matrix rerun after the
-Hugging Face rate limit clears.
+The NLU Evaluation Data corpus is now a viable separate human-elicited
+external benchmark candidate, not a spontaneous production corpus. The
+highest-value remaining work is GPU DistilBERT replication, a higher-resample
+calibration bootstrap, a contributor-held-out raw-versus-normalized external
+evaluation, and human semantic/label-preservation review of synthetic
+perturbations.
