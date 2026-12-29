@@ -39,10 +39,13 @@ The branch \`analysis/classifier-inference-audit\` adds:
   \`docs/SEVERITY_AUC_AUDIT.md\`.
 - `tests/test_perturbation_reproducibility.py`, `tests/test_severity_auc.py`,
   `tests/test_calibration_metrics.py`, `tests/test_classifier_bootstrap_export.py`,
-  `tests/test_calibration_runner.py`, `tests/test_metadata.py` and
-  `tests/test_distilbert_training_runner.py`.
+  `tests/test_calibration_runner.py`, `tests/test_metadata.py`,
+  `tests/test_distilbert_training_runner.py` and
+  `tests/test_distilbert_seed_provenance.py`.
 - `.github/workflows/ci.yml`: locked Python 3.12 installation, pytest and
   reproducible-output checks for the two statistical analysis tables.
+- `.github/workflows/classical-experiments.yml`: runs the LR-versus-SVM
+  example bootstrap and calibration study, then uploads the generated outputs.
 - `scripts/bootstrap_classifier_effect.py` and
   `docs/CLASSIFIER_BOOTSTRAP_PROTOCOL.md`: paired LR-versus-SVM example-level
   bootstrap and raw prediction export.
