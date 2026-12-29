@@ -97,10 +97,10 @@ retention difference is approximately **−0.19 points**, indicating no
 consistent proportional-robustness advantage.
 
 A paired example-level bootstrap with 5,000 resamples has been completed for
-the representation comparison at 20% and 40% severity. A matching LR-versus-SVM
-runner now retrains both classifiers, saves raw per-example predictions and
-computes paired example-level intervals; its experiment outputs still need to
-be generated.
+the representation comparison and for the LR-versus-SVM classifier comparison.
+The classifier bootstrap covers all three datasets, both severities and all
+ten matched perturbation seeds. See
+`docs/CLASSIFIER_BOOTSTRAP_RESULTS.md` for the executed results.
 
 ### Severity-curve summary
 
@@ -148,9 +148,9 @@ ReliabilityLab separates:
 - **Perturbation variability:** variation across matched stochastic corruption seeds.
 - **Training-run sensitivity:** variation across independently trained models.
 - **Uncertainty:** paired intervals and example-level bootstrap analyses.
-- **Calibration:** multiclass Brier, NLL and top-label ECE metrics plus a
-  leakage-safe calibration evaluation runner are implemented; experiment
-  results still need to be generated.
+- **Calibration:** the leakage-safe calibration evaluation has been executed
+  on all three datasets. The SVM has lower top-label ECE and multiclass Brier
+  scores in all evaluated conditions; see `docs/CALIBRATION_RESULTS.md`.
 - **Computational cost:** run manifests capture package versions, Git SHA,
   hardware, timing, model parameter count and process memory for baseline and
   new DistilBERT runs; legacy experiments still need consistent manifests.
