@@ -237,6 +237,7 @@ def predict_labels(model, tokenizer, texts, max_length, batch_size, device):
 
 def evaluate_model(model, tokenizer, dataset, seed, args, device):
     """Evaluate clean test data and the matched 20%-severity corruption suite."""
+    inference_start = time.perf_counter()
     labels = np.asarray(dataset.test_labels)
     clean_predictions = predict_labels(
         model,
@@ -267,7 +268,6 @@ def evaluate_model(model, tokenizer, dataset, seed, args, device):
         }
     ]
 
-    inference_start = time.perf_counter()
     for perturbation in PERTURBATIONS:
         for perturbation_seed in PERTURBATION_SEEDS:
             perturbed_texts, stats = perturb_texts_probabilistic(
