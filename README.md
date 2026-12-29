@@ -1,324 +1,261 @@
 # ReliabilityLab
 
-> **Benchmark AI systems beyond their best clean-accuracy run.**
+> **Evaluate intent-classification systems beyond clean-test accuracy.**
 
-ReliabilityLab is an open-source experimental framework for measuring **performance stability, data sensitivity, input robustness, uncertainty, and computational cost** in machine-learning and NLP systems.
+ReliabilityLab is an open-source research framework for studying predictive
+performance, training-data sensitivity, stochastic input robustness,
+corruption severity, uncertainty and computational cost in machine-learning
+and NLP systems.
 
-The first case study evaluates intent classification on **BANKING77**, comparing a classical **TF-IDF + Logistic Regression** baseline with **DistilBERT** under matched stochastic text corruptions.
+The current empirical study compares classical text representations and
+classifiers across **BANKING77, CLINC150 and HWU64**. It asks whether changes
+that improve clean accuracy also improve robustness when user utterances are
+corrupted.
 
----
+## Current research scope
 
-## Why ReliabilityLab?
+### Datasets
 
-A single benchmark score can hide important deployment behavior. A model can achieve strong clean accuracy while still being sensitive to training samples, unstable across runs, fragile to noise, poorly calibrated, or computationally expensive relative to its actual gain.
+| Dataset | Training examples | Validation examples | Test examples | Classes |
+|---|---:|---:|---:|---:|
+| BANKING77 | 10,003 | — | 3,080 | 77 |
+| CLINC150 | 15,000 | 3,000 | 4,500 | 150 |
+| HWU64 | 8,954 | — | 1,076 | 64 |
 
-### Core question
+The loaders expose a common \`IntentDataset\` interface. Dataset-specific
+loading and label normalization are separated from model, experiment and
+reporting code.
 
-> **Does greater model sophistication necessarily imply greater reliability?**
+### Classical models
 
-The current BANKING77 case study suggests that the answer can be **no**.
+1. Word TF-IDF + Logistic Regression
+2. Word TF-IDF + Linear SVM
+3. Character TF-IDF + Linear SVM
 
----
+The Logistic Regression versus Linear SVM comparison holds the word TF-IDF
+representation fixed. The word versus character TF-IDF comparison holds the
+Linear SVM classifier fixed.
 
-## Current Findings
+### Transformer comparison
 
-### Clean performance
+DistilBERT has been fine-tuned on BANKING77 with three training seeds
+(42, 123 and 2026). This is a multi-seed comparison for one transformer and
+one dataset; it is not yet a five- or ten-seed, multi-dataset transformer
+benchmark.
 
-| Model | Accuracy | Macro F1 |
+### Corruption protocol
+
+The core cross-dataset experiments evaluate:
+
+- adjacent-character typo swaps;
+- character deletion;
+- word deletion.
+
+Requested severities are 5%, 10%, 20%, 30% and 40%. Ten matched perturbation
+seeds are used:
+
+\`1, 7, 21, 42, 84, 123, 256, 512, 1024, 2026\`.
+
+Realized corruption severity is recorded. The same perturbation seeds are
+matched across models within each dataset.
+
+## Main findings
+
+### Classifier effect: Logistic Regression versus Linear SVM
+
+At clean test time, Linear SVM improves accuracy over Logistic Regression:
+
+| Dataset | Logistic Regression | Linear SVM | SVM gain |
+|---|---:|---:|---:|
+| BANKING77 | 85.88% | 89.06% | +3.18 pp |
+| CLINC150 | 88.93% | 91.13% | +2.20 pp |
+| HWU64 | 83.09% | 85.97% | +2.88 pp |
+| **Mean gain** | — | — | **+2.75 pp** |
+
+Across the three datasets, mean accuracy retention under the 20% lexical
+corruptions changes by only about **+0.08 percentage points** when Logistic
+Regression is replaced by Linear SVM.
+
+A paired analysis across ten perturbation seeds found a positive absolute
+accuracy difference in all nine dataset-by-perturbation comparisons. After
+Holm correction, only the CLINC150 word-deletion comparison showed a
+statistically detectable retention difference. These tests quantify
+variation across corruption realizations on fixed test sets, not uncertainty
+over newly sampled test examples.
+
+### Representation effect: word versus character TF-IDF
+
+With Linear SVM held fixed, character TF-IDF improves clean accuracy by a
+mean of approximately **1.20 percentage points** across the three datasets.
+
+At 20% corruption, character TF-IDF has a mean retention advantage of
+approximately **4.96 points** across typo and character-deletion conditions.
+The advantage increases with severity. Under word deletion, the mean
+retention difference is approximately **−0.19 points**, indicating no
+consistent proportional-robustness advantage.
+
+A paired example-level bootstrap with 5,000 resamples has been completed for
+the representation comparison at 20% and 40% severity. The classifier
+comparison still needs its own example-level bootstrap using saved
+per-example predictions.
+
+### Severity-curve summary
+
+A descriptive trapezoidal AUC has been calculated over realized severity,
+including the clean point at zero. The mean character-minus-word retention
+AUC differences across datasets are:
+
+| Perturbation | Retention-AUC difference |
+|---|---:|
+| Typo | +4.78 pp |
+| Character deletion | +6.00 pp |
+| Word deletion | −0.13 pp |
+
+These AUC values are descriptive summaries, not hypothesis tests or a
+standalone universal reliability score. Full severity curves should always
+be reported alongside them.
+
+### DistilBERT multi-seed validation
+
+Across three BANKING77 fine-tuning seeds:
+
+| Condition | Mean accuracy | Training-seed SD |
 |---|---:|---:|
-| **TF-IDF + Logistic Regression** | **85.88%** | **85.81%** |
-| DistilBERT | 85.06% | 84.24% |
+| Clean | 84.94% | 0.60 pp |
+| Typo | 69.04% | 0.81 pp |
+| Character deletion | 74.31% | 0.48 pp |
+| Word deletion | 69.55% | 0.44 pp |
 
-DistilBERT was fine-tuned for 3 epochs on CPU and required approximately **157.64 minutes** for training on the development machine.
+Mean accuracy retention was 81.29% for typo, 87.49% for character deletion
+and 81.89% for word deletion. These results apply to the evaluated DistilBERT
+configuration, BANKING77 and the specified synthetic corruptions; they do
+not establish that transformer models are generally less robust.
 
-> The DistilBERT clean result currently comes from one training seed. It should therefore be treated as a configuration-specific baseline rather than a population-level estimate of transformer performance.
+## Reliability dimensions
 
-### Robustness at 20% corruption
+ReliabilityLab separates:
 
-Each perturbation condition was evaluated using **10 matched stochastic perturbation realizations**.
+- **Clean performance:** accuracy and macro-F1 on uncorrupted test inputs.
+- **Data sensitivity:** performance and variability as training data is reduced.
+- **Perturbation robustness:** absolute performance under corrupted inputs.
+- **Retention:** corrupted accuracy relative to the model's own clean accuracy.
+- **Severity response:** performance as corruption increases.
+- **Perturbation variability:** variation across matched stochastic corruption seeds.
+- **Training-run sensitivity:** variation across independently trained models.
+- **Uncertainty:** paired intervals and example-level bootstrap analyses.
+- **Calibration:** planned probability-quality and confidence-under-corruption analysis.
+- **Computational cost:** planned standardized training and inference profiling.
 
-| Perturbation | TF-IDF Accuracy | DistilBERT Accuracy | TF-IDF Advantage |
-|---|---:|---:|---:|
-| Typo | **76.48 ± 0.42%** | 68.51 ± 0.51% | **+7.97 pp** |
-| Character deletion | **78.92 ± 0.50%** | 73.92 ± 0.43% | **+5.00 pp** |
-| Word deletion | **75.51 ± 0.64%** | 69.64 ± 0.44% | **+5.87 pp** |
+## Repository structure
 
-### Robustness degradation
-
-| Perturbation | TF-IDF Drop | DistilBERT Drop | Extra DistilBERT Degradation |
-|---|---:|---:|---:|
-| Typo | **9.40 pp** | 16.55 pp | **+7.16 pp** |
-| Character deletion | **6.95 pp** | 11.15 pp | **+4.19 pp** |
-| Word deletion | **10.36 pp** | 15.42 pp | **+5.06 pp** |
-
-### Paired comparison
-
-The same perturbation seeds were used for both models.
-
-| Perturbation | Mean TF-IDF Advantage | 95% CI | Paired p-value |
-|---|---:|---:|---:|
-| Typo | **+7.97 pp** | [7.47, 8.46] | 4.27 × 10^-11 |
-| Character deletion | **+5.00 pp** | [4.56, 5.45] | 1.09 × 10^-9 |
-| Word deletion | **+5.87 pp** | [5.52, 6.22] | 2.95 × 10^-11 |
-
-These tests quantify differences across the current matched perturbation realizations. They do **not** establish that TF-IDF is universally superior to transformer models.
-
----
-
-## Training-Data Sensitivity
-
-| Training Data | Mean Accuracy | SD |
-|---:|---:|---:|
-| 20% | 71.45% | 0.64 pp |
-| 40% | 79.26% | 0.48 pp |
-| 60% | 82.64% | 0.42 pp |
-| 80% | 84.73% | 0.32 pp |
-| 100% | 85.88% | deterministic reference |
-
-The 20–80% conditions use ten stratified subsets. The 100% TF-IDF condition is a single deterministic full-data reference, so its variability is **not estimated**.
-
----
-
-## Progressive Robustness Failure
-
-Probabilistic perturbations are used so that requested severity closely tracks realized corpus-level corruption.
-
-Current severity levels: **5%, 10%, 20%, 30%, 40%**.
-
-| Severity | Character Delete | Typo | Word Delete |
-|---:|---:|---:|---:|
-| Clean | 85.88% | 85.88% | 85.88% |
-| 5% | 84.14% | 83.95% | 83.54% |
-| 10% | 82.49% | 81.62% | 81.03% |
-| 20% | 78.92% | 76.48% | 75.51% |
-| 30% | 74.47% | 70.80% | 69.17% |
-| 40% | 69.63% | 63.85% | 61.99% |
-
----
-
-## Figures
-
-![TF-IDF probabilistic severity accuracy](assets/figures/tfidf_probabilistic_severity_accuracy.png)
-![TF-IDF probabilistic severity drop](assets/figures/tfidf_probabilistic_severity_drop.png)
-![TF-IDF vs DistilBERT accuracy](assets/figures/tfidf_vs_distilbert_accuracy.png)
-![TF-IDF vs DistilBERT degradation](assets/figures/tfidf_vs_distilbert_degradation.png)
-
----
-
-## Reliability Dimensions
-
-ReliabilityLab separates evaluation into multiple dimensions:
-
-- **Clean performance** — benchmark accuracy and Macro F1.
-- **Training-data sensitivity** — dependence on which training examples are available.
-- **Training-run sensitivity** — variability across stochastic training seeds.
-- **Perturbation robustness** — performance loss under corrupted inputs.
-- **Perturbation variability** — sensitivity to the exact corruption realization.
-- **Severity response** — how quickly performance deteriorates as corruption grows.
-- **Calibration** — whether confidence remains meaningful under difficulty or corruption.
-- **Computational cost** — training time, inference time, parameters, and hardware demands.
-
----
-
-## Architecture
-
-```mermaid
-flowchart LR
-    A[Dataset] --> B[Training / Sampling]
-    B --> C[Model]
-    A --> D[Perturbation Engine]
-    D --> E[Severity Controller]
-    C --> F[Evaluation]
-    E --> F
-    F --> G[Accuracy / Macro F1]
-    F --> H[Robustness Drop]
-    F --> I[Stability / Confidence Intervals]
-    F --> J[Paired Model Comparison]
-    F --> K[Plots / CSV / JSON Reports]
-```
-
----
-
-## Repository Structure
-
-```text
+\`\`\`text
 ReliabilityLab/
 ├── src/reliabilitylab/
-│   ├── data/
-│   ├── models/
-│   ├── experiments/
-│   ├── metrics/
-│   ├── perturbations/
-│   ├── reporting/
-│   └── utils/
-├── notebooks/
-│   ├── 01_dataset_exploration.py
-│   ├── 02_tfidf_baseline.py
-│   ├── 03_repeated_subsample.py
-│   ├── 04_data_stability_sweep.py
-│   ├── 05_plot_data_stability.py
-│   ├── 06_text_robustness.py
-│   ├── 07_inspect_perturbations.py
-│   ├── 08_repeated_robustness.py
-│   ├── 09_plot_robustness.py
-│   ├── 10_robustness_severity.py
-│   ├── 11_probabilistic_severity.py
-│   ├── 12_plot_probabilistic_severity.py
-│   ├── 13_distilbert_baseline.py
-│   ├── 14_distilbert_robustness.py
-│   ├── 15_distilbert_repeated_20pct.py
-│   ├── 16_compare_models.py
-│   └── 17_plot_model_comparison.py
+│   ├── data/             # normalized dataset loaders and registry
+│   ├── models/           # Logistic Regression, Linear SVM, DistilBERT
+│   ├── experiments/      # reusable experiment logic
+│   ├── metrics/          # classification, reliability, robustness, bootstrap
+│   ├── perturbations/    # stochastic and severity-controlled text corruption
+│   └── reporting/        # tables and figures
+├── notebooks/            # historical and reproducible experiment scripts
+├── scripts/              # baseline, comparison, bootstrap and plotting runners
 ├── results/
-├── configs/
+│   ├── comparison/
+│   ├── robustness/
+│   ├── data_stability/
+│   ├── bootstrap/
+│   └── figures/
+├── docs/                 # paper plan, results and audit notes
 ├── tests/
-├── docs/
-├── assets/
 ├── pyproject.toml
-├── README.md
+├── uv.lock
+├── CITATION.cff
 └── LICENSE
-```
+\`\`\`
 
----
+Model checkpoints and large regenerable weight files are excluded from Git
+through \`.gitignore\`. Result tables and figures needed to inspect the
+experiments are retained.
 
 ## Installation
 
-ReliabilityLab currently targets Python 3.12.
+ReliabilityLab targets Python 3.12 and uses \`uv\`.
 
-```bash
+\`\`\`bash
 git clone https://github.com/MBobie/ReliabilityLab.git
 cd ReliabilityLab
 uv sync
-```
-
-Confirm the environment:
-
-```bash
 uv run python --version
-```
+\`\`\`
 
----
+## Reproducing key analyses
 
-## Reproducing the Main Experiments
+Run commands from the repository root.
 
-```bash
-# TF-IDF clean baseline
-uv run python notebooks/02_tfidf_baseline.py
+\`\`\`bash
+# Dataset and clean baseline experiments
+uv run python scripts/run_baseline.py
 
-# Training-data sensitivity
-uv run python notebooks/04_data_stability_sweep.py
+# Cross-dataset classical classifier comparison
+uv run python scripts/compare_classical_models.py
 
-# Repeated TF-IDF robustness
-uv run python notebooks/08_repeated_robustness.py
+# Cross-dataset summaries and figures
+uv run python scripts/compare_datasets.py
+uv run python scripts/plot_classical_model_comparison.py
+uv run python scripts/plot_cross_dataset_reliability.py
 
-# Probabilistic severity analysis
-uv run python notebooks/11_probabilistic_severity.py
+# Word-versus-character representation and severity analyses
+uv run python scripts/compare_representations.py
+uv run python scripts/compare_representation_severity.py
+uv run python scripts/plot_representation_severity.py
+uv run python scripts/bootstrap_representation_effect.py
 
-# DistilBERT fine-tuning
-uv run python notebooks/13_distilbert_baseline.py
+# DistilBERT multi-seed summary
+uv run python scripts/summarize_distilbert_multiseed.py
 
-# Repeated DistilBERT robustness
-uv run python notebooks/15_distilbert_repeated_20pct.py
+# Review-branch statistical additions
+uv run python scripts/analyze_classifier_paired_statistics.py
+uv run python scripts/summarize_representation_severity_auc.py
 
-# Paired cross-model analysis
-uv run python notebooks/16_compare_models.py
+# Tests
+uv run pytest
+\`\`\`
 
-# Cross-model figures
-uv run python notebooks/17_plot_model_comparison.py
-```
+The classifier inference and severity-AUC scripts are included on the
+\`analysis/classifier-inference-audit\` review branch until their review and
+test run are complete.
 
----
+## Research limitations and next steps
 
-## Interpretation
+The current results are limited to three intent-classification datasets,
+three lexical corruption families and the evaluated model configurations.
+The following work remains before a stronger full empirical paper:
 
-> **On BANKING77, under the evaluated configurations, greater model complexity did not guarantee greater reliability. TF-IDF + Logistic Regression slightly exceeded DistilBERT on clean performance and exhibited substantially smaller degradation under matched text-corruption conditions.**
+- save per-example LR and SVM predictions and run a paired example-level bootstrap;
+- add ECE, Brier score, negative log-likelihood and confidence-under-corruption analysis;
+- increase transformer training seeds to at least five;
+- add a reproducible neural/hybrid baseline and consider a second transformer;
+- standardize hardware, training-time, inference-time and memory logging;
+- add natural/noisy query evaluation and additional perturbation families;
+- add common experiment metadata and a versioned result manifest;
+- update the archived software release and citation version after the study is frozen.
 
-This is **not** evidence that classical models generally outperform transformers.
+The central interpretation is conditional:
 
-ReliabilityLab is intended to make model-quality claims **conditional, measurable, statistically explicit, and reproducible**.
+> Clean accuracy, absolute corrupted accuracy and normalized retention are
+> different quantities. The effect of a classifier or representation depends
+> on the corruption mechanism and severity.
 
----
+Do not infer universal superiority of classical models, character features
+or any one architecture from these experiments. ReliabilityLab is a research
+benchmark, not a clinical or safety certification system.
 
-## Related Work and Positioning
+## Citation and license
 
-ReliabilityLab is motivated by work arguing that held-out accuracy alone can miss important model failures and that evaluation should incorporate behavioral tests, robustness, and statistical uncertainty.
-
-- **CheckList** — behavioral testing of NLP systems beyond held-out accuracy. Ribeiro et al., ACL 2020: https://aclanthology.org/2020.acl-main.442/
-- **TextAttack** — modular adversarial attacks, augmentation, and adversarial training for NLP. Morris et al., EMNLP 2020: https://aclanthology.org/2020.emnlp-demos.16/
-- **Deep RL at the Edge of the Statistical Precipice / rliable** — statistically careful evaluation under limited repeated runs. Agarwal et al., NeurIPS 2021: https://arxiv.org/abs/2108.13264
-
-ReliabilityLab's intended contribution is **not** another typo generator. Its direction is to combine training-data sensitivity, stochastic robustness, severity response, calibration, training variability, and computational cost within a unified reproducible workflow for intent-classification evaluation.
-
----
-
-## Limitations
-
-The current release is a research prototype. Major limitations include:
-
-- one dataset;
-- two current model families;
-- one DistilBERT training seed;
-- limited perturbation families;
-- no calibration analysis yet;
-- no cross-dataset generalization yet;
-- computational cost tracking is not fully automated;
-- paired significance tests should be complemented with stronger resampling-based analysis before publication;
-- semantic-preservation constraints require further development.
-
----
-
-## Roadmap
-
-### v0.2 — paper-strength intent-classification evaluation
-
-- [ ] Add CLINC150
-- [ ] Add HWU64
-- [ ] Add Linear SVM
-- [ ] Add at least one neural/hybrid baseline
-- [ ] Add a second transformer baseline
-- [ ] Repeat stochastic model training across multiple seeds
-- [ ] Add calibration metrics
-- [ ] Add standardized runtime and inference-time tracking
-- [ ] Add effect sizes and multiple-comparison correction
-- [ ] Add severity-curve summary statistic
-- [ ] Add paired bootstrap or permutation analysis
-
-### v0.3 — broader reliability testing
-
-- [ ] Distribution-shift evaluation
-- [ ] Semantic-preserving perturbations
-- [ ] Adversarial robustness
-- [ ] Confidence-under-corruption analysis
-- [ ] Nested low-resource experiments
-
-### v0.4 — generative systems
-
-- [ ] RAG reliability
-- [ ] LLM evaluation
-- [ ] Agent reliability
-- [ ] Interactive dashboard
-- [ ] Experiment tracking integration
-
----
-
-## Research Questions
-
-1. **Can clean-accuracy rankings disagree with reliability-aware model rankings?**
-2. **How does training-data availability affect both performance and stability?**
-3. **Do more complex models degrade more slowly or more quickly under realistic corruption?**
-4. **What is the relationship between reliability, calibration, and computational cost?**
-
----
-
-## Citation
-
-ReliabilityLab is under active development. A formal citation file and archived release will be added when the first paper-ready benchmark version is completed.
-
-## License
-
-MIT License.
+The repository includes \`CITATION.cff\` and is released under the MIT License.
+The citation metadata currently identifies version 0.1.0 (17 August 2026);
+update it when a paper-ready version is archived.
 
 ## Author
 
-**Manuel Bobie Amankwatia**  
-AI & Data Engineer · AI Researcher
+**Manuel Bobie Amankwatia**
