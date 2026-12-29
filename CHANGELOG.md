@@ -29,22 +29,33 @@ All notable changes to ReliabilityLab will be documented in this file.
 - top-label ECE, multiclass Brier score and NLL utilities plus a leakage-safe
   calibration evaluation runner;
 - shared experiment run manifests for software, Git, hardware, timing, memory
-  and parameter-count metadata;
+  and parameter-count metadata, integrated into baseline, robustness,
+  DistilBERT, hybrid, Bitext and post-hoc comparison runners;
 - independent DistilBERT training runner for seeds 7, 42 and 84, plus a
   provenance-checked five-seed summarizer;
 - GitHub Actions CI workflow for tests and reproducible statistical outputs;
 - separate GitHub Actions workflow to run the classifier bootstrap and
   calibration experiments and upload their outputs as artifacts;
 - DistilBERT provenance audit correcting the original independent training
-  count from three to two until the additional runs complete.
+  count from three to two until the additional runs complete;
+- hybrid word+character TF-IDF Linear SVM registered as a third classical
+  representation/model baseline;
+- keyboard-neighbour, repeated-character, punctuation-burst and case-control
+  perturbations with deterministic severity-aware generation and tests;
+- paired three-dataset hybrid robustness matrix with matched seed-level
+  comparisons and example-level sign-flip permutation tests;
+- external Bitext tagged linguistic-variation evaluation protocol, including
+  duplicate, ambiguous-label and train/evaluation-overlap filtering;
+- additional CI workflows for the hybrid matrix and Bitext tagged-variation
+  evaluation.
 
 ### Still planned
 
-- train three additional independent DistilBERT seeds to complete the five-seed study;
-- reproducible neural/hybrid and second-transformer baselines;
-- extend standardized compute and hardware metadata to all legacy experiment runners;
-- natural/noisy query evaluation and additional perturbation families;
-- extend the run manifest to remaining legacy experiment runners and prepare an archived paper-ready release.
+- train three additional independent DistilBERT seeds to complete the five-seed study (GPU required);
+- evaluate a second transformer under a matched protocol;
+- obtain a naturally collected, intent-labelled noisy-query corpus; the Bitext benchmark is synthetic;
+- inspect semantic/label preservation for the additional synthetic perturbations;
+- update the archived software release and citation version after the study is frozen.
 
 ## [0.1.0] - 2026-08-17
 
