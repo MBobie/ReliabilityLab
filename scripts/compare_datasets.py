@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pandas as pd
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 
 DATASETS = [
     "banking77",
@@ -366,6 +367,28 @@ def main():
         f"\nComparison saved to:\n"
         f"{output_path}"
     )
+
+
+
+    manifest = build_run_manifest(
+        experiment_name="posthoc_cross_dataset_reliability_comparison",
+        config={
+            "datasets": DATASETS,
+            "model": "tfidf_logreg",
+            "requested_severity": 0.20,
+            "perturbations": ["typo", "char_delete", "word_delete"],
+            "source": "precomputed robustness summary CSVs",
+        },
+        dataset={"datasets": DATASETS},
+        model_name="tfidf_logreg_cross_dataset",
+        extra={
+            "input_directory": "results/robustness",
+            "output_path": str(output_path),
+        },
+    )
+    manifest_path = Path("results/manifests/tfidf_cross_dataset_comparison.json")
+    write_run_manifest(manifest, manifest_path)
+    print(f"Analysis manifest: {manifest_path}")
 
 
 if __name__ == "__main__":
