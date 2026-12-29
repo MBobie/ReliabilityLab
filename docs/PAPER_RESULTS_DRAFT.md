@@ -1,3 +1,16 @@
+> **DistilBERT seed-provenance correction — 29 December 2026:** Section 18
+> below originally treated the seed-labelled runs 42, 123 and 2026 as three
+> independently fine-tuned models. The committed training metadata shows that
+> seed 42 reused the earlier baseline checkpoint
+> (`reused_existing_model=True`). Only seeds 123 and 2026 are verified
+> independent training runs. Do not cite the original three-run mean or SD as
+> training-seed uncertainty. The corrected two-run summary and the plan for
+> five verified independent runs are in
+> `docs/DISTILBERT_SEED_AUDIT.md`. Regenerate Section 18 only after running
+> `scripts/train_distilbert_independent_seeds.py` for seeds 7, 42 and 84 and
+> validating the output with
+> `scripts/summarize_distilbert_independent_runs.py`.
+
 # ReliabilityLab — Paper Results Architecture
 
 ## Working title
