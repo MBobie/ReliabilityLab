@@ -23,7 +23,7 @@ jobs:
   run-minilm-baseline:
     if: ${{ github.head_ref == 'analysis/classifier-inference-audit' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 300
     env:
       HF_HUB_DISABLE_TELEMETRY: "1"
       TOKENIZERS_PARALLELISM: "false"
