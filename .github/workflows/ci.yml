@@ -1,0 +1,55 @@
+name: ReliabilityLab CI
+
+on:
+  push:
+    branches:
+      - main
+      - "analysis/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reliabilitylab-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests-and-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install locked dependencies
+        run: uv sync --locked --group dev
+
+      - name: Run test suite
+        run: uv run --no-sync pytest -q
+
+      - name: Rebuild paired classifier inference table
+        run: uv run --no-sync python scripts/analyze_classifier_paired_statistics.py
+
+      - name: Rebuild representation severity AUC table
+        run: uv run --no-sync python scripts/summarize_representation_severity_auc.py
+
+      - name: Check committed analysis outputs
+        run: |
+          git diff --exit-code -- \
+            results/comparison/tfidf_classifier_inference_summary.csv \
+            results/comparison/representation_severity_auc.csv
