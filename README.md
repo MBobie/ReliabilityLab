@@ -97,9 +97,10 @@ retention difference is approximately **−0.19 points**, indicating no
 consistent proportional-robustness advantage.
 
 A paired example-level bootstrap with 5,000 resamples has been completed for
-the representation comparison at 20% and 40% severity. The classifier
-comparison still needs its own example-level bootstrap using saved
-per-example predictions.
+the representation comparison at 20% and 40% severity. A matching LR-versus-SVM
+runner now retrains both classifiers, saves raw per-example predictions and
+computes paired example-level intervals; its experiment outputs still need to
+be generated.
 
 ### Severity-curve summary
 
