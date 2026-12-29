@@ -40,8 +40,6 @@ All notable changes to ReliabilityLab will be documented in this file.
 
 ### Still planned
 
-- execute the LR-versus-SVM example-level paired bootstrap and review the intervals;
-- execute the calibration runner and review ECE, Brier, NLL and confidence under corruption;
 - train three additional independent DistilBERT seeds to complete the five-seed study;
 - reproducible neural/hybrid and second-transformer baselines;
 - extend standardized compute and hardware metadata to all legacy experiment runners;
