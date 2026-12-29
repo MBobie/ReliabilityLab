@@ -134,7 +134,9 @@ With only two independent training runs, these SD estimates are preliminary.
 The seed-42 result in the original folder reused the baseline checkpoint and
 is excluded from training-seed variability claims. The audited training
 runner and five-seed summarizer are documented in
-`docs/DISTILBERT_SEED_AUDIT.md`.
+`docs/DISTILBERT_SEED_AUDIT.md`. The GPU execution steps, including the
+strict same-runner five-seed option, are in
+`docs/DISTILBERT_GPU_RUN_GUIDE.md`.
 
 ## Reliability dimensions
 
