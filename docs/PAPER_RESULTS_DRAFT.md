@@ -886,11 +886,14 @@ This motivates further confidence-threshold and selective-prediction analysis.
 
 The calibration protocol uses a 90/10 fit/calibration split and is therefore
 distinct from the full-training clean baseline. Brier scores should be
-compared within each dataset because the class counts differ. Corrupted
-condition means and standard deviations describe variation across perturbation
-seeds; example-level calibration intervals have not yet been calculated.
-See `docs/CALIBRATION_RESULTS.md` and
-`results/calibration/calibration_paper_summary.csv`.
+compared within each dataset because the class counts differ. A paired
+example-level bootstrap with 500 resamples found intervals favouring SVM in
+21/21 ECE and 21/21 Brier comparisons, 16/21 NLL comparisons, and higher
+incorrect-prediction confidence for SVM in 21/21 comparisons. These intervals
+are conditional on the fixed calibration split and selected perturbation
+seeds; repeat with at least 5,000 resamples before publication. See
+`docs/CALIBRATION_RESULTS.md` and
+`docs/CALIBRATION_BOOTSTRAP_RESULTS.md`.
 
 ## 21. Hybrid word–character representation
 
@@ -951,3 +954,37 @@ the analysis cannot establish acoustic robustness. Inspect the single
 misclassified conversation and repeat across speaker-held-out folds before
 using this result as substantive evidence. See
 `docs/HARPER_VALLEY_ASR_RESULTS.md`.
+
+## 24. Frozen MiniLM representation baseline
+
+A frozen `sentence-transformers/all-MiniLM-L6-v2` encoder at pinned revision
+`1110a243fdf4706b3f48f1d95db1a4f5529b4d41` was evaluated with a downstream
+LinearSVC classifier. The encoder was not fine-tuned. The CPU experiment
+covered BANKING77, CLINC150 and HWU64, ten matched perturbation seeds, and
+typo, character-deletion and word-deletion corruptions at 20% requested
+severity.
+
+Mean clean accuracy was 92.91% for frozen MiniLM, compared with 90.43% for
+hybrid word+character TF-IDF SVM, 89.92% for character TF-IDF SVM and 88.72%
+for word TF-IDF SVM. The clean advantage did not translate into better
+corruption retention. Across the nine dataset-by-perturbation conditions,
+mean corrupted accuracy was 80.37% for MiniLM, 83.71% for character SVM,
+83.61% for hybrid SVM and 79.71% for word-only SVM. Mean retention was
+86.49% for MiniLM, 93.09% for character SVM, 92.46% for hybrid SVM and
+89.84% for word-only SVM.
+
+Paired seed-level comparisons found that MiniLM accuracy differed from
+word-only SVM in 8/9 conditions (mean +0.66 pp, mixed signs), from
+character-only SVM in 8/9 (mean -3.34 pp), and from hybrid SVM in 7/9
+(mean -3.25 pp), after Holm correction. Retention differences favoured the
+TF-IDF comparator in all nine conditions for each comparison. The separate
+5,000-permutation example-level sign-flip tests found significant accuracy
+differences in 3/9 MiniLM-versus-word, 8/9 MiniLM-versus-character and 7/9
+MiniLM-versus-hybrid conditions after Holm correction.
+
+The result indicates a clean-performance versus normalized-retention
+trade-off for this frozen encoder under the evaluated synthetic lexical
+corruptions. It does not establish a general ranking of transformer and
+classical architectures. The result is a frozen representation baseline,
+not a fine-tuned neural model. See
+`docs/MINILM_FROZEN_BASELINE_RESULTS.md`.
