@@ -31,9 +31,7 @@ jobs:
 
       - name: Download only transcript and metadata files
         run: |
-          git clone --filter=blob:none --depth 1 --sparse \\
-            https://github.com/cricketclub/gridspace-stanford-harper-valley.git \\
-            external/harper-valley
+          git clone --filter=blob:none --depth 1 --sparse https://github.com/cricketclub/gridspace-stanford-harper-valley.git external/harper-valley
           git -C external/harper-valley sparse-checkout set data/transcript data/metadata
 
       - name: Set up Python
@@ -51,9 +49,7 @@ jobs:
         run: uv sync --locked --group dev
 
       - name: Run paired human-versus-ASR evaluation
-        run: |
-          uv run --no-sync python scripts/evaluate_harper_valley_asr.py \\
-            --data-dir external/harper-valley/data
+        run: uv run --no-sync python scripts/evaluate_harper_valley_asr.py --data-dir external/harper-valley/data
 
       - name: Upload HarperValleyBank results
         if: always()

@@ -52,14 +52,11 @@ The workflow downloads only the transcript and metadata folders using a
 sparse Git checkout; the 2.7 GB audio folder is not downloaded.
 
 \`\`\`bash
-git clone --filter=blob:none --depth 1 --sparse \\
-  https://github.com/cricketclub/gridspace-stanford-harper-valley.git \\
-  external/harper-valley
+git clone --filter=blob:none --depth 1 --sparse https://github.com/cricketclub/gridspace-stanford-harper-valley.git external/harper-valley
 git -C external/harper-valley sparse-checkout set data/transcript data/metadata
 
 uv sync --locked --group dev
-uv run python scripts/evaluate_harper_valley_asr.py \\
-  --data-dir external/harper-valley/data
+uv run python scripts/evaluate_harper_valley_asr.py --data-dir external/harper-valley/data
 \`\`\`
 
 The script writes aggregate metrics, paired ASR-versus-human results,
