@@ -122,3 +122,22 @@ def test_char_tfidf_svm_has_fixed_random_state():
         ].random_state
         == 42
     )    
+
+def test_available_models_contains_hybrid_word_character_svm():
+    assert "word_char_tfidf_svm" in available_models()
+
+
+def test_build_hybrid_word_character_svm_model():
+    model = build_model("word_char_tfidf_svm")
+
+    assert "features" in model.named_steps
+    assert "classifier" in model.named_steps
+
+    branches = dict(
+        model.named_steps["features"].transformer_list
+    )
+    assert set(branches) == {"word", "character"}
+    assert branches["word"].ngram_range == (1, 2)
+    assert branches["character"].analyzer == "char_wb"
+    assert branches["character"].ngram_range == (3, 5)
+    assert model.named_steps["classifier"].random_state == 42
