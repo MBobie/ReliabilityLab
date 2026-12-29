@@ -25,10 +25,6 @@ from reliabilitylab.metrics.inference import (
 )
 from reliabilitylab.models import available_models, build_model
 from reliabilitylab.perturbations import perturb_texts_probabilistic
-from scripts.analyze_classifier_paired_statistics import (
-    holm_adjust,
-    summarize_difference,
-)
 
 DATASETS = ["banking77", "clinc150", "hwu64"]
 MODELS = ["tfidf_svm", "char_tfidf_svm", "word_char_tfidf_svm"]
