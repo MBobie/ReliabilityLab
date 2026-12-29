@@ -240,10 +240,11 @@ uv run pytest
 \`\`\`
 
 The `analysis/classifier-inference-audit` branch includes the inference and
-severity-AUC audits, CI workflow, additional tests, LR-versus-SVM paired
-bootstrap runner, calibration metrics and evaluator, run-manifest utilities,
-and DistilBERT seed-provenance correction. The workflow has been committed,
-but a successful GitHub Actions run has not yet been confirmed.
+severity-AUC audits, CI workflow, a separate workflow to execute the LR-versus-SVM
+bootstrap and calibration experiments, additional tests, run-manifest
+utilities, and DistilBERT seed-provenance correction. The experiment workflow
+uploads its generated summaries and probability/prediction archives as
+artifacts.
 
 ## Research limitations and next steps
 
