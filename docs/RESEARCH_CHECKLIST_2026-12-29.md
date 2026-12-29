@@ -193,19 +193,20 @@ perturbation/training seeds. Accuracy AUC and retention AUC are complementary,
 not interchangeable. The study remains an empirical reliability benchmark,
 not a single universal reliability score.
 
-## 8. Verification update: 29 December 2026
+## 8. Verification snapshot: 29 December 2026
 
-The following outcomes are verified on the current PR head
-(`be9b597093e78a9f22987181b85fd574d11d0511`):
+This snapshot records the executable code state at commit
+`d74f21f7657c47658189a3768e18d492ccf1143f`. The following outcomes were
+observed:
 
 | Workflow | Run | Outcome | Notes |
 |---|---:|---|---|
-| CI | #172 | Passed | Full tests and statistical-output regeneration checks. |
-| Classical experiments | #41 | Passed | Full probability and calibration artifacts. |
-| HarperValleyBank ASR | #23 | Passed | Transcript-only evaluation completed. |
-| Bitext tagged variation | #37 | Passed | Synthetic tagged-variation evaluation completed. |
-| Hybrid baseline matrix | #44 | Passed | All summary, paired-comparison, permutation and run-level CSVs exactly match earlier successful run #28. |
-| Frozen MiniLM baseline | #17 | Passed | Complete artifact 18129094697; run #18 is still executing and run #20 is queued due serialized CPU workflow concurrency. |
+| CI | #176 | Passed | Includes the new calibration-bootstrap tests and the existing statistical-output regeneration checks. |
+| HarperValleyBank ASR | #27 | Passed | Latest run on this code state. |
+| Classical experiments | #42 | Passed on previous docs-only head; #45 running on this code state | Same experiment code; the 5,000-resample calibration analysis uses the saved probability archives. |
+| Bitext tagged variation | #38 | Passed on previous docs-only head; #41 running on this code state | Same evaluation code. |
+| Hybrid baseline matrix | #45 | Passed on previous docs-only head; #48 running on this code state | Earlier successful run #44 reproduced run #28's four result CSVs exactly. |
+| Frozen MiniLM baseline | #18 | Passed | Summary, paired comparison and permutation CSVs exactly match run #17; only two raw macro-F1 values differ by at most 0.000029. Runs #20 and #21 are serialized CPU reruns. |
 
 The calibration example-level bootstrap now uses 5,000 paired resamples. It
 supports the ECE/Brier direction in all 21 conditions and the
@@ -213,9 +214,9 @@ incorrect-prediction confidence caution in all 21; NLL favours SVM in 16/21
 intervals. The intervals remain conditional on the fixed calibration split
 and selected perturbation seeds.
 
-The NLU Evaluation Data corpus is now a viable separate human-elicited
-external benchmark candidate, not a spontaneous production corpus. The
-highest-value remaining work is GPU DistilBERT replication, a higher-resample
-calibration bootstrap, a contributor-held-out raw-versus-normalized external
-evaluation, and human semantic/label-preservation review of synthetic
-perturbations.
+The NLU Evaluation Data corpus is a viable separate human-elicited external
+benchmark candidate, not a spontaneous production corpus. The highest-value
+remaining work is GPU DistilBERT replication, a contributor-held-out
+raw-versus-normalized external evaluation, and human semantic/label-
+preservation review of synthetic perturbations. A genuinely spontaneous
+typed-query corpus and the final citation/release freeze remain outstanding.
