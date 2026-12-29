@@ -72,3 +72,18 @@ def test_build_and_write_run_manifest(tmp_path):
     assert saved["experiment"] == "unit_test"
     assert saved["config"]["seed"] == 42
     assert saved["extra"]["accuracy"] == 0.75
+
+
+def test_estimate_model_parameters_counts_torch_style_parameters():
+    class Parameter:
+        def __init__(self, count):
+            self.count = count
+
+        def numel(self):
+            return self.count
+
+    class TorchStyleModel:
+        def parameters(self):
+            return [Parameter(10), Parameter(5)]
+
+    assert estimate_model_parameters(TorchStyleModel()) == 15
