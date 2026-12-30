@@ -1,8 +1,9 @@
 """CLINC150 dataset loader."""
 
-from datasets import Dataset, DatasetDict, load_dataset
+from datasets import Dataset, DatasetDict
 
 from .base import IntentDataset
+from .hub import load_hub_dataset
 
 DATASET_NAME = "DeepPavlov/clinc150"
 
@@ -10,7 +11,7 @@ DATASET_NAME = "DeepPavlov/clinc150"
 def load_clinc150_raw() -> DatasetDict:
     """Load the raw DeepPavlov CLINC150 dataset."""
 
-    return load_dataset(
+    return load_hub_dataset(
         DATASET_NAME
     )
 

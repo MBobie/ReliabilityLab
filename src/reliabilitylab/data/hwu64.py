@@ -1,8 +1,9 @@
 """HWU64 dataset loader."""
 
-from datasets import DatasetDict, load_dataset
+from datasets import DatasetDict
 
 from .base import IntentDataset
+from .hub import load_hub_dataset
 
 DATASET_NAME = "DeepPavlov/hwu64"
 
@@ -10,7 +11,7 @@ DATASET_NAME = "DeepPavlov/hwu64"
 def load_hwu64_raw() -> DatasetDict:
     """Load the raw HWU64 Hugging Face dataset."""
 
-    return load_dataset(
+    return load_hub_dataset(
         DATASET_NAME
     )
 
