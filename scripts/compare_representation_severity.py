@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 from scipy.stats import t as student_t
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 
 DATASETS = [
     "banking77",
@@ -793,6 +794,34 @@ def main() -> None:
         output_dir
         / "representation_severity_cross_dataset.csv"
     )
+
+
+
+    manifest = build_run_manifest(
+        experiment_name="posthoc_representation_severity_comparison",
+        config={
+            "datasets": DATASETS,
+            "models": MODELS,
+            "severities": SEVERITIES,
+            "perturbations": PERTURBATIONS,
+            "analysis_unit": "matched perturbation seed",
+        },
+        dataset={"datasets": DATASETS},
+        model_name="word_tfidf_svm_vs_char_tfidf_svm",
+        extra={
+            "input_directory": "results/robustness",
+            "output_directory": str(output_dir),
+            "output_files": [
+                "representation_severity_summary.csv",
+                "representation_severity_paired_runs.csv",
+                "representation_severity_paired_summary.csv",
+                "representation_severity_cross_dataset.csv",
+            ],
+        },
+    )
+    manifest_path = Path("results/manifests/representation_severity_comparison.json")
+    write_run_manifest(manifest, manifest_path)
+    print(f"Analysis manifest: {manifest_path}")
 
 
 if __name__ == "__main__":

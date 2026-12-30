@@ -1,0 +1,71 @@
+name: ReliabilityLab Classical Reliability Experiments
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    branches:
+      - main
+    paths:
+      - "scripts/bootstrap_classifier_effect.py"
+      - "scripts/evaluate_calibration.py"
+      - "src/reliabilitylab/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/classical-experiments.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reliabilitylab-classical-experiments-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run-classical-experiments:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.head_ref == 'analysis/classifier-inference-audit' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install locked dependencies
+        run: uv sync --locked --group dev
+
+      - name: Run LR-versus-SVM example-level paired bootstrap
+        run: uv run --no-sync python scripts/bootstrap_classifier_effect.py --n-bootstrap 5000
+
+      - name: Run leakage-safe calibration evaluation
+        run: uv run --no-sync python scripts/evaluate_calibration.py
+
+      - name: Upload experiment outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reliabilitylab-classical-experiment-outputs
+          path: |
+            results/bootstrap/classifier_example_bootstrap_summary.csv
+            results/bootstrap/classifier_example_scores.csv
+            results/bootstrap/classifier_example_bootstrap_manifest.json
+            results/predictions/*.csv.gz
+            results/calibration/calibration_per_run.csv
+            results/calibration/calibration_condition_summary.csv
+            results/calibration/calibration_run_manifest.json
+            results/calibration/probabilities/*.npz
+          if-no-files-found: warn
+          retention-days: 30

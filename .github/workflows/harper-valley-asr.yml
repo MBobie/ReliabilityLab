@@ -1,0 +1,64 @@
+name: ReliabilityLab HarperValleyBank ASR Evaluation
+
+on:
+  pull_request:
+    types: [synchronize]
+    branches:
+      - main
+    paths:
+      - "scripts/evaluate_harper_valley_asr.py"
+      - "src/reliabilitylab/models/**"
+      - "src/reliabilitylab/metrics/inference.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/harper-valley-asr.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reliabilitylab-harper-valley-asr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evaluate-harper-valley:
+    if: ${{ github.head_ref == 'analysis/classifier-inference-audit' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out ReliabilityLab
+        uses: actions/checkout@v4
+
+      - name: Download only transcript and metadata files
+        run: |
+          git clone --filter=blob:none --depth 1 --sparse https://github.com/cricketclub/gridspace-stanford-harper-valley.git external/harper-valley
+          git -C external/harper-valley sparse-checkout set data/transcript data/metadata
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install locked dependencies
+        run: uv sync --locked --group dev
+
+      - name: Run paired human-versus-ASR evaluation
+        run: uv run --no-sync python scripts/evaluate_harper_valley_asr.py --data-dir external/harper-valley/data
+
+      - name: Upload HarperValleyBank results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reliabilitylab-harper-valley-asr-results
+          path: |
+            results/harper_valley/*.csv
+            results/harper_valley/*.json
+            results/harper_valley/manifests/*.json
+          if-no-files-found: warn
+          retention-days: 30

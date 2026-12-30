@@ -2,6 +2,7 @@
 
 import argparse
 import time
+from pathlib import Path
 
 from reliabilitylab.data import (
     available_datasets,
@@ -10,6 +11,7 @@ from reliabilitylab.data import (
 from reliabilitylab.metrics import (
     classification_metrics,
 )
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 from reliabilitylab.models import (
     build_tfidf_logreg,
 )
@@ -95,9 +97,11 @@ def main():
         "Generating predictions..."
     )
 
+    inference_start = time.perf_counter()
     predictions = model.predict(
         dataset.test_texts
     )
+    inference_time = time.perf_counter() - inference_start
 
     metrics = (
         classification_metrics(
@@ -124,6 +128,33 @@ def main():
         f"Training time : "
         f"{training_time:.2f} seconds"
     )
+
+    manifest = build_run_manifest(
+        experiment_name="legacy_tfidf_logistic_regression_baseline",
+        config={
+            "dataset": args.dataset,
+            "model": "tfidf_logreg",
+            "training_split": "dataset train split",
+            "evaluation_split": "untouched dataset test split",
+        },
+        dataset=dataset.summary(),
+        model_name="tfidf_logreg",
+        model=model,
+        training_seconds=training_time,
+        inference_seconds=inference_time,
+        n_inference_examples=dataset.num_test,
+        extra={
+            "accuracy": float(metrics["accuracy"]),
+            "macro_f1": float(metrics["macro_f1"]),
+        },
+    )
+    manifest_path = (
+        Path("results")
+        / "manifests"
+        / f"{args.dataset}_tfidf_logreg_legacy_baseline.json"
+    )
+    write_run_manifest(manifest, manifest_path)
+    print(f"Run manifest: {manifest_path}")
 
 
 if __name__ == "__main__":

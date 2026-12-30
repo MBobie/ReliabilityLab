@@ -17,6 +17,12 @@ results/**/final_model/
 *.pt
 *.bin
 
+# Raw per-example prediction exports and probability archives
+results/bootstrap/*example_scores.csv
+results/predictions/
+results/calibration/probabilities/
+results/calibration/*.npz
+
 # Tool caches
 .pytest_cache/
 .ruff_cache/

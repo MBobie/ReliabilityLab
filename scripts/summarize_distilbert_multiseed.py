@@ -1,12 +1,13 @@
-"""Summarize DistilBERT variability across training and perturbation seeds."""
+"""Summarize verified independent DistilBERT runs across training and perturbation seeds."""
 
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 
+# Seed 42 in the original folder reused the baseline checkpoint; exclude it.
 TRAINING_SEEDS = [
-    42,
     123,
     2026,
 ]
@@ -56,9 +57,27 @@ def load_seed_runs(
             f"{path}"
         )
 
-    return pd.read_csv(
-        path
-    )
+    training_info_path = path.with_name("training_info.csv")
+    if not training_info_path.exists():
+        raise FileNotFoundError(
+            f"Missing training provenance for seed {seed}: "
+            f"{training_info_path}"
+        )
+    training_info = pd.read_csv(training_info_path)
+    if len(training_info) != 1:
+        raise ValueError(
+            f"Expected one training-info row for seed {seed}."
+        )
+    reused = str(
+        training_info.iloc[0]["reused_existing_model"]
+    ).strip().lower()
+    if reused in {"true", "1"}:
+        raise ValueError(
+            f"Seed {seed} reused an existing checkpoint and must not be "
+            "counted as an independent training run."
+        )
+
+    return pd.read_csv(path)
 
 
 def sample_std(
@@ -873,6 +892,32 @@ def main() -> None:
     print(
         comparison_path
     )
+
+
+
+    manifest = build_run_manifest(
+        experiment_name="legacy_distilbert_multiseed_summary",
+        config={
+            "dataset": "banking77",
+            "model": "distilbert-base-uncased",
+            "perturbations": PERTURBATIONS,
+            "summary_status": "legacy; see independent-seed provenance audit",
+        },
+        dataset={"name": "BANKING77"},
+        model_name="distilbert-base-uncased",
+        extra={
+            "seed_level_path": str(seed_level_path),
+            "aggregate_path": str(aggregate_path),
+            "comparison_path": str(comparison_path),
+            "provenance_warning": (
+                "Do not interpret legacy seed-labelled folders as independent "
+                "training runs without checking reused_existing_model."
+            ),
+        },
+    )
+    manifest_path = OUTPUT_DIR / "distilbert_multiseed_analysis_manifest.json"
+    write_run_manifest(manifest, manifest_path)
+    print(f"Analysis manifest: {manifest_path}")
 
 
 if __name__ == "__main__":

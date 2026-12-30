@@ -14,6 +14,7 @@ from reliabilitylab.metrics import (
     classification_metrics,
     summarize_repeated_runs,
 )
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 from reliabilitylab.models import (
     build_tfidf_logreg,
 )
@@ -170,9 +171,12 @@ def main():
         "\nEvaluating clean test set..."
     )
 
+    clean_inference_start = time.perf_counter()
     clean_predictions = model.predict(
         dataset.test_texts
     )
+    inference_seconds = time.perf_counter() - clean_inference_start
+    inference_examples = dataset.num_test
 
     clean_metrics = classification_metrics(
         dataset.test_labels,
@@ -231,9 +235,12 @@ def main():
                 return_stats=True,
             )
 
+            inference_start = time.perf_counter()
             predictions = model.predict(
                 perturbed_texts
             )
+            inference_seconds += time.perf_counter() - inference_start
+            inference_examples += len(perturbed_texts)
 
             metrics = classification_metrics(
                 dataset.test_labels,
@@ -614,6 +621,38 @@ def main():
         f"\nSummary:\n"
         f"{summary_path}"
     )
+
+    manifest = build_run_manifest(
+        experiment_name="legacy_tfidf_logreg_lexical_robustness",
+        config={
+            "dataset": args.dataset,
+            "model": "tfidf_logreg",
+            "requested_severity": args.severity,
+            "perturbations": DEFAULT_PERTURBATIONS,
+            "perturbation_seeds": DEFAULT_SEEDS,
+            "resampling_unit": "perturbation realization",
+        },
+        dataset=dataset.summary(),
+        model_name="tfidf_logreg",
+        model=model,
+        training_seconds=training_time,
+        inference_seconds=inference_seconds,
+        n_inference_examples=inference_examples,
+        extra={
+            "clean_accuracy": float(clean_accuracy),
+            "clean_macro_f1": float(clean_macro_f1),
+            "raw_results_path": str(raw_path),
+            "summary_path": str(summary_path),
+            "total_experiment_seconds": float(total_time),
+        },
+    )
+    manifest_path = (
+        Path("results")
+        / "manifests"
+        / f"{args.dataset}_tfidf_logreg_{round(args.severity * 100)}pct_legacy_robustness.json"
+    )
+    write_run_manifest(manifest, manifest_path)
+    print(f"Run manifest: {manifest_path}")
 
 
 if __name__ == "__main__":

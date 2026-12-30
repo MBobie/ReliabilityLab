@@ -1,0 +1,61 @@
+name: ReliabilityLab Frozen MiniLM Baseline
+
+on:
+  pull_request:
+    types: [synchronize]
+    branches:
+      - main
+    paths:
+      - "scripts/run_minilm_frozen_baseline.py"
+      - "src/reliabilitylab/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/minilm-frozen-baseline.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reliabilitylab-minilm-frozen-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run-minilm-baseline:
+    if: ${{ github.head_ref == 'analysis/classifier-inference-audit' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install locked dependencies
+        run: uv sync --locked --group dev
+
+      - name: Run frozen MiniLM representation matrix
+        run: uv run --no-sync python scripts/run_minilm_frozen_baseline.py --device cpu --batch-size 128 --num-threads 4
+
+      - name: Upload MiniLM experiment outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reliabilitylab-minilm-frozen-baseline
+          path: |
+            results/minilm/*.csv
+            results/minilm/*.json
+            results/minilm/manifests/*.json
+          if-no-files-found: warn
+          retention-days: 30

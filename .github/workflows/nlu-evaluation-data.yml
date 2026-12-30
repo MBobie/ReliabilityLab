@@ -1,0 +1,59 @@
+name: ReliabilityLab NLU Evaluation Data External Benchmark
+
+on:
+  pull_request:
+    types: [synchronize]
+    branches: [main]
+    paths:
+      - "scripts/evaluate_nlu_evaluation_data.py"
+      - "tests/test_nlu_evaluation_data.py"
+      - "src/reliabilitylab/models/**"
+      - "src/reliabilitylab/metadata.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/nlu-evaluation-data.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reliabilitylab-nlu-evaluation-data-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evaluate-nlu-data:
+    if: ${{ github.head_ref == 'analysis/classifier-inference-audit' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install locked dependencies
+        run: uv sync --locked --group dev
+      - name: Run NLU Evaluation Data tests
+        run: uv run --no-sync pytest -q tests/test_nlu_evaluation_data.py
+      - name: Evaluate contributor-held-out raw and normalized inputs
+        run: uv run --no-sync python scripts/evaluate_nlu_evaluation_data.py
+      - name: Upload NLU Evaluation Data outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reliabilitylab-nlu-evaluation-data
+          path: |
+            results/nlu_evaluation_data/*.csv
+            results/nlu_evaluation_data/*.json
+            results/nlu_evaluation_data/manifests/*.json
+          if-no-files-found: warn
+          retention-days: 30

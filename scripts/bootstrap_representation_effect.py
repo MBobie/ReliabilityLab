@@ -18,6 +18,7 @@ from reliabilitylab.models.registry import (
 from reliabilitylab.perturbations import (
     perturb_texts_probabilistic,
 )
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 
 DATASETS = [
     "banking77",
@@ -717,6 +718,31 @@ def main():
         f"Example scores saved: "
         f"{example_path}"
     )
+
+
+
+    manifest = build_run_manifest(
+        experiment_name="representation_example_level_paired_bootstrap",
+        config={
+            "datasets": DATASETS,
+            "models": ["tfidf_svm", "char_tfidf_svm"],
+            "perturbations": PERTURBATIONS,
+            "requested_severities": args.severities,
+            "perturbation_seeds": PERTURBATION_SEEDS,
+            "bootstrap_resamples": args.n_bootstrap,
+            "bootstrap_seed": args.bootstrap_seed,
+            "resampling_unit": "test example",
+        },
+        dataset={"datasets": DATASETS},
+        model_name="word_tfidf_svm_vs_char_tfidf_svm",
+        extra={
+            "summary_path": str(summary_path),
+            "example_scores_path": str(example_path),
+        },
+    )
+    manifest_path = output_dir / "representation_example_bootstrap_manifest.json"
+    write_run_manifest(manifest, manifest_path)
+    print(f"Run manifest: {manifest_path}")
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ from transformers import (
 )
 
 from reliabilitylab.data import load_intent_dataset
+from reliabilitylab.metadata import build_run_manifest, write_run_manifest
 from reliabilitylab.metrics import classification_metrics
 from reliabilitylab.perturbations import perturb_texts_probabilistic
 
@@ -1118,6 +1119,52 @@ def main():
         ),
         index=False,
     )
+
+    training_seconds_value = training_info.get("training_seconds")
+    if pd.isna(training_seconds_value):
+        training_seconds_value = None
+    else:
+        training_seconds_value = float(training_seconds_value)
+
+    manifest = build_run_manifest(
+        experiment_name="legacy_distilbert_banking77_seed_robustness",
+        config={
+            "training_seed": seed,
+            "model": MODEL_NAME,
+            "dataset": DATASET_NAME,
+            "epochs": NUM_EPOCHS,
+            "learning_rate": LEARNING_RATE,
+            "weight_decay": WEIGHT_DECAY,
+            "train_batch_size": TRAIN_BATCH_SIZE,
+            "eval_batch_size": EVAL_BATCH_SIZE,
+            "max_length": MAX_LENGTH,
+            "requested_severity": ROBUSTNESS_SEVERITY,
+            "perturbations": PERTURBATIONS,
+            "perturbation_seeds": PERTURBATION_SEEDS,
+            "reused_existing_model": bool(
+                training_info.get("reused_existing_model", False)
+            ),
+        },
+        dataset=dataset.summary(),
+        model_name=MODEL_NAME,
+        model=model,
+        training_seconds=training_seconds_value,
+        inference_seconds=evaluation_seconds,
+        n_inference_examples=dataset.num_test * (
+            1 + len(PERTURBATIONS) * len(PERTURBATION_SEEDS)
+        ),
+        extra={
+            "source_model_path": training_info.get("source_model_path"),
+            "reused_existing_model": bool(
+                training_info.get("reused_existing_model", False)
+            ),
+            "evaluation_results_path": str(results_path(seed)),
+            "evaluation_summary_path": str(summary_path(seed)),
+            "training_info_path": str(training_info_path(seed)),
+        },
+    )
+    manifest_path = output_dir / "run_manifest.json"
+    write_run_manifest(manifest, manifest_path)
 
     print("\n")
     print("=" * 80)

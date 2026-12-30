@@ -135,6 +135,59 @@ def punctuation_noise(
     return " ".join(words)
 
 
+
+_KEYBOARD_ROWS = ("qwertyuiop", "asdfghjkl", "zxcvbnm")
+_KEYBOARD_NEIGHBORS = {
+    character: tuple(
+        row[index]
+        for index in (position - 1, position + 1)
+        if 0 <= index < len(row)
+    )
+    for row in _KEYBOARD_ROWS
+    for position, character in enumerate(row)
+}
+
+
+def keyboard_neighbor_noise(text: str, rng: random.Random) -> str:
+    """Replace one letter with a left/right neighbour on its QWERTY row."""
+    words = text.split()
+    eligible = []
+    for word_index, word in enumerate(words):
+        positions = [
+            index for index, character in enumerate(word)
+            if character.lower() in _KEYBOARD_NEIGHBORS
+        ]
+        if positions:
+            eligible.append((word_index, positions))
+    if not eligible:
+        return text
+    word_index, positions = rng.choice(eligible)
+    word = words[word_index]
+    position = rng.choice(positions)
+    character = word[position]
+    replacement = rng.choice(_KEYBOARD_NEIGHBORS[character.lower()])
+    if character.isupper():
+        replacement = replacement.upper()
+    words[word_index] = word[:position] + replacement + word[position + 1:]
+    return " ".join(words)
+
+
+def character_repetition_noise(text: str, rng: random.Random) -> str:
+    """Duplicate one alphabetic character in one eligible word."""
+    words = text.split()
+    eligible = [
+        (word_index, [i for i, char in enumerate(word) if char.isalpha()])
+        for word_index, word in enumerate(words)
+    ]
+    eligible = [(index, positions) for index, positions in eligible if positions]
+    if not eligible:
+        return text
+    word_index, positions = rng.choice(eligible)
+    word = words[word_index]
+    position = rng.choice(positions)
+    words[word_index] = word[:position + 1] + word[position] + word[position + 1:]
+    return " ".join(words)
+
 def perturb_texts(
     texts,
     perturbation: str,
@@ -171,6 +224,12 @@ def perturb_texts(
                 text,
                 rng,
             )
+
+        elif perturbation == "keyboard_neighbor":
+            transformed = keyboard_neighbor_noise(text, rng)
+
+        elif perturbation == "char_repeat":
+            transformed = character_repetition_noise(text, rng)
 
         else:
             raise ValueError(
@@ -413,7 +472,8 @@ def perturb_texts_probabilistic(
     texts
         Sequence of input strings.
     perturbation
-        One of "typo", "char_delete", or "word_delete".
+        One of "typo", "char_delete", "word_delete", "keyboard_neighbor",
+        "char_repeat", "punctuation", or "case".
     severity
         Probability of perturbing an eligible unit, between 0 and 1.
     seed
@@ -557,6 +617,78 @@ def perturb_texts_probabilistic(
                 for index, word in enumerate(words)
                 if index not in deletion_set
             ]
+
+        # -----------------------------------------------------
+        # KEYBOARD-NEIGHBOUR SUBSTITUTION
+        # -----------------------------------------------------
+        elif perturbation == "keyboard_neighbor":
+            for word_index, word in enumerate(words):
+                candidate_positions = [
+                    index for index, character in enumerate(word)
+                    if character.lower() in _KEYBOARD_NEIGHBORS
+                ]
+                if not candidate_positions:
+                    continue
+                eligible_total += 1
+                if rng.random() < severity:
+                    position = rng.choice(candidate_positions)
+                    character = words[word_index][position]
+                    replacement = rng.choice(
+                        _KEYBOARD_NEIGHBORS[character.lower()]
+                    )
+                    if character.isupper():
+                        replacement = replacement.upper()
+                    current_word = words[word_index]
+                    words[word_index] = (
+                        current_word[:position]
+                        + replacement
+                        + current_word[position + 1:]
+                    )
+                    affected_total += 1
+
+        # -----------------------------------------------------
+        # CHARACTER REPETITION
+        # -----------------------------------------------------
+        elif perturbation == "char_repeat":
+            for word_index, word in enumerate(words):
+                candidate_positions = [
+                    index for index, character in enumerate(word)
+                    if character.isalpha()
+                ]
+                if not candidate_positions:
+                    continue
+                eligible_total += 1
+                if rng.random() < severity:
+                    position = rng.choice(candidate_positions)
+                    current_word = words[word_index]
+                    words[word_index] = (
+                        current_word[:position + 1]
+                        + current_word[position]
+                        + current_word[position + 1:]
+                    )
+                    affected_total += 1
+
+        # -----------------------------------------------------
+        # PUNCTUATION INSERTION (PER NON-EMPTY UTTERANCE)
+        # -----------------------------------------------------
+        elif perturbation == "punctuation":
+            if words:
+                eligible_total += 1
+                if rng.random() < severity:
+                    punctuation = rng.choice(("!!!", "???", "...", "?!"))
+                    word_index = rng.randrange(len(words))
+                    words[word_index] = words[word_index] + punctuation
+                    affected_total += 1
+
+        # -----------------------------------------------------
+        # CASE CHANGE (PER NON-EMPTY UTTERANCE; CONTROL CONDITION)
+        # -----------------------------------------------------
+        elif perturbation == "case":
+            if words:
+                eligible_total += 1
+                if rng.random() < severity:
+                    words = [word.upper() for word in words]
+                    affected_total += 1
 
         else:
             raise ValueError(

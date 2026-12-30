@@ -1,3 +1,10 @@
+> **DistilBERT seed-provenance correction — 29 December 2026:** Section 18
+> below now reports only the two verified independent fine-tuning runs
+> (seeds 123 and 2026). The original seed-42 folder reused the baseline
+> checkpoint and is excluded from training-seed variability. The additional
+> three independent runs and the strict same-runner five-seed option are
+> documented in `docs/DISTILBERT_SEED_AUDIT.md`.
+
 # ReliabilityLab — Paper Results Architecture
 
 ## Working title
@@ -800,89 +807,184 @@ The analysis therefore separates two sources of variation:
 2. variation between stochastic corruption realizations for a fixed trained
    model.
 
-## 18.1 Clean performance across training seeds
+## 18. DistilBERT on BANKING77: preliminary two-run result
 
-DistilBERT clean accuracy was:
+A provenance audit found that the original seed-42 evaluation reused the
+baseline checkpoint. Only seeds 123 and 2026 are verified independent
+fine-tuning runs. The following table therefore replaces the earlier
+three-seed-labelled summary; its training-seed standard deviations are based
+on only two independent runs.
 
-- seed 42: 85.06%,
-- seed 123: 85.45%,
-- seed 2026: 84.29%.
+| Condition | Mean accuracy | SD across two training runs | Mean retention | Retention SD |
+|---|---:|---:|---:|---:|
+| Clean | 84.87% | 0.83 pp | 100.00% | 0.00 pp |
+| Typo | 69.31% | 0.94 pp | 81.66% | 0.31 pp |
+| Character deletion | 74.51% | 0.47 pp | 87.79% | 0.30 pp |
+| Word deletion | 69.51% | 0.62 pp | 81.90% | 0.07 pp |
 
-Across the three training seeds:
+For each independent training run, the ten matched corruption realizations
+were averaged first; the table then reports the mean and sample standard
+deviation across the two independently fine-tuned models. The small number of
+training runs makes these variability estimates preliminary. They do not
+establish stable transformer performance or a general transformer-versus-
+classical-model ranking. The additional three independent runs are prepared
+but still require suitable GPU compute. See
+`docs/DISTILBERT_SEED_AUDIT.md` for the provenance check and execution
+instructions.
 
-**mean clean accuracy = 84.94%, SD = 0.60 percentage points.**
+## 19. Example-level paired classifier bootstrap
 
-The modest variation indicates that clean performance was reasonably stable
-across the evaluated training realizations.
+A paired 5,000-resample bootstrap was run for word TF-IDF + Linear SVM versus
+word TF-IDF + Logistic Regression on BANKING77, CLINC150 and HWU64. The
+resampling unit was the original test example. Perturbed correctness was
+averaged over the ten matched corruption seeds before examples were resampled.
+The analysis covered typo, character deletion and word deletion at 20% and 40%
+requested severity.
 
-## 18.2 Corrupted performance
+At 20% severity, the mean SVM-minus-Logistic-Regression difference in
+perturbed accuracy was +2.55 percentage points across the nine
+dataset-by-perturbation comparisons; all nine paired 95% bootstrap intervals
+excluded zero. At 40%, the mean difference was +1.82 percentage points and
+eight of nine intervals excluded zero. The only interval including zero was
+HWU64 under typo corruption.
 
-Across training seeds, mean perturbed accuracy was:
+The normalized retention differences were much smaller: +0.08 pp on average
+at 20% and -0.33 pp at 40%. Only two of the 18 retention intervals excluded
+zero: a +0.54 pp SVM advantage for CLINC150 word deletion at 20%, and a
+-1.63 pp SVM disadvantage for HWU64 typo corruption at 40%. The other 16
+intervals crossed zero.
 
-| Perturbation | Mean accuracy | Training-seed SD |
-|---|---:|---:|
-| Typo | 69.04% | 0.81 pp |
-| Character deletion | 74.31% | 0.48 pp |
-| Word deletion | 69.55% | 0.44 pp |
+These results support the interpretation that Linear SVM improves absolute
+accuracy but generally does not materially change the normalized degradation
+profile. The intervals are conditional on the fitted models and the selected
+ten perturbation realizations; the 18 bootstrap comparisons have not been
+multiplicity-adjusted. See
+`docs/CLASSIFIER_BOOTSTRAP_RESULTS.md` and
+`results/bootstrap/classifier_example_bootstrap_summary.csv`.
 
-Mean absolute accuracy drops were:
+## 20. Calibration and confidence under corruption
 
-- typo: 15.89 pp,
-- character deletion: 10.62 pp,
-- word deletion: 15.38 pp.
+A leakage-safe sigmoid calibration experiment was run for both word TF-IDF
+classifiers on all three datasets. For each dataset, 90% of the training split
+was used to fit the base classifier and 10% was reserved for calibration. The
+test set was not used for either operation. Evaluation used clean test inputs
+and the three lexical perturbations at 20% and 40% requested severity, with
+ten matched corruption seeds. Top-label ECE used 15 equal-width bins.
 
-These degradation magnitudes were substantially larger than the corresponding
-variation across training seeds.
+Linear SVM had lower top-label ECE and multiclass Brier score than Logistic
+Regression in all 21 dataset-by-condition comparisons (three clean conditions
+and 18 corrupted conditions). NLL was lower for SVM in 19 of 21 comparisons;
+the two exceptions were HWU64 at 40% typo and word-deletion corruption. SVM
+also had higher clean accuracy in all three datasets and higher mean accuracy
+across the three perturbation families at both severity levels.
 
-## 18.3 Normalized accuracy retention
+An important qualification is that SVM's mean maximum-class confidence on
+incorrect predictions was higher than Logistic Regression's in all 21
+comparisons (mean difference approximately +0.069). Thus, lower aggregate
+ECE and Brier scores do not imply that SVM is never overconfident when wrong.
+This motivates further confidence-threshold and selective-prediction analysis.
 
-Across the three independently trained models:
+The calibration protocol uses a 90/10 fit/calibration split and is therefore
+distinct from the full-training clean baseline. Brier scores should be
+compared within each dataset because the class counts differ. A paired
+example-level bootstrap with 5,000 resamples found intervals favouring SVM in
+21/21 ECE and 21/21 Brier comparisons, 16/21 NLL comparisons, and higher
+incorrect-prediction confidence for SVM in 21/21 comparisons. These intervals
+are conditional on the fixed calibration split and selected perturbation
+seeds. See
+`docs/CALIBRATION_RESULTS.md` and
+`docs/CALIBRATION_BOOTSTRAP_RESULTS.md`.
 
-| Perturbation | Mean retention | Training-seed SD |
-|---|---:|---:|
-| Typo | 81.29% | 0.68 pp |
-| Character deletion | 87.49% | 0.56 pp |
-| Word deletion | 81.89% | 0.05 pp |
+## 21. Hybrid word–character representation
 
-The corruption response was therefore highly consistent across training
-realizations.
+A hybrid word-plus-character TF-IDF Linear SVM was compared with word-only
+and character-only Linear SVMs across BANKING77, CLINC150 and HWU64. The
+matrix used ten matched perturbation seeds, 20% and 40% severity, and seven
+perturbation/control families: typo, character deletion, word deletion,
+keyboard-neighbour substitution, repeated characters, punctuation bursts
+and case changes.
 
-In particular, word-deletion retention was 81.87%, 81.85%, and 81.95% for
-training seeds 42, 123, and 2026, respectively.
+The hybrid model exceeded word-only SVM accuracy in all 42
+dataset-by-perturbation-by-severity comparisons after Holm correction. Its
+mean accuracy advantage was approximately +6.13 percentage points. However,
+the hybrid model's mean accuracy was approximately 0.92 pp below
+character-only SVM; 34 of 42 seed-level paired accuracy comparisons were
+significant after Holm correction. Example-level sign-flip permutation tests
+also favoured character-only SVM in 27 of 42 conditions after Holm correction.
 
-The previously observed DistilBERT degradation is therefore not explained by
-a single unusually fragile training realization.
+Mean clean accuracy was 88.72% for word-only, 89.92% for character-only and
+90.43% for hybrid. Averaged across the evaluated corruption conditions, mean
+accuracy was 77.35%, 84.40% and 83.49%, respectively.
 
-## 18.4 Comparison with sparse representations
+The hybrid representation therefore improves over word-only features but
+does not establish a general robustness advantage over character-only
+features. The added perturbations are synthetic and have not undergone a
+human semantic-preservation audit. See
+`docs/HYBRID_BASELINE_RESULTS.md`.
 
-On BANKING77 at 20% corruption:
+## 22. External tagged synthetic linguistic variation
 
-| Model | Typo retention | Character-deletion retention | Word-deletion retention |
-|---|---:|---:|---:|
-| Word TF-IDF + Linear SVM | 89.30% | 91.99% | 88.15% |
-| Character TF-IDF + Linear SVM | 94.38% | 97.84% | 87.64% |
-| DistilBERT | 81.29% | 87.49% | 81.89% |
+A separate Bitext customer-service intent evaluation was conducted on
+235,261 deduplicated evaluation utterances across 27 intents after excluding
+conflicting labels and 1,304 exact normalized train/evaluation overlaps.
+Character-only and hybrid SVMs achieved 99.33% and 99.37% accuracy,
+respectively, on the full filtered evaluation set when trained on all tagged
+training examples. Excluding Z-tagged training examples reduced the full-set
+accuracy slightly for all three models.
 
-Relative to DistilBERT, Word TF-IDF + Linear SVM retained:
+Bitext describes the corpus as synthetic. The Z and L tags are dataset
+metadata, not independent human judgements of semantic preservation. These
+results are kept separate from the three core benchmark datasets and cannot
+support a claim about naturally collected noisy user queries. See
+`docs/BITEXT_TAGGED_VARIATION_RESULTS.md`.
 
-- +8.01 pp more accuracy under typo,
-- +4.50 pp more under character deletion,
-- +6.26 pp more under word deletion.
+## 23. Preliminary human-versus-ASR transcript evaluation
 
-Character TF-IDF + Linear SVM retained:
+A speaker-held-out HarperValleyBank evaluation used 293 caller conversations
+from 12 held-out speakers and eight task labels. The corpus-level word error
+rate was 7.82%. For all three classifiers, both training transcript sources
+(human or ASR) and both evaluation transcript sources (human or ASR) produced
+the same observed accuracy (99.66%) and macro-F1 (99.64%). Paired
+ASR-minus-human differences were zero, with speaker-cluster bootstrap
+intervals [0, 0] and sign-flip p-values of 1.0.
 
-- +13.09 pp more under typo,
-- +10.35 pp more under character deletion,
-- +5.75 pp more under word deletion.
+This is an inconclusive null result on a small, apparently easy test fold,
+not evidence that ASR errors have no impact. The audio was not evaluated, and
+the analysis cannot establish acoustic robustness. Inspect the single
+misclassified conversation and repeat across speaker-held-out folds before
+using this result as substantive evidence. See
+`docs/HARPER_VALLEY_ASR_RESULTS.md`.
 
-These results show that, under the evaluated BANKING77 configuration, the
-contextual transformer representation did not provide greater robustness to
-the tested lexical corruptions.
+## 24. Frozen MiniLM representation baseline
 
-This result should not be interpreted as evidence that transformer models are
-generally less robust than sparse models. It applies to the evaluated
-DistilBERT configuration, dataset, corruption mechanisms, and severity level.
+A frozen `sentence-transformers/all-MiniLM-L6-v2` encoder at pinned revision
+`1110a243fdf4706b3f48f1d95db1a4f5529b4d41` was evaluated with a downstream
+LinearSVC classifier. The encoder was not fine-tuned. The CPU experiment
+covered BANKING77, CLINC150 and HWU64, ten matched perturbation seeds, and
+typo, character-deletion and word-deletion corruptions at 20% requested
+severity.
 
-Nevertheless, the consistency across three independent training seeds reduces
-the likelihood that the observed ordering is an artifact of one particular
-DistilBERT training realization.
+Mean clean accuracy was 92.91% for frozen MiniLM, compared with 90.43% for
+hybrid word+character TF-IDF SVM, 89.92% for character TF-IDF SVM and 88.72%
+for word TF-IDF SVM. The clean advantage did not translate into better
+corruption retention. Across the nine dataset-by-perturbation conditions,
+mean corrupted accuracy was 80.37% for MiniLM, 83.71% for character SVM,
+83.61% for hybrid SVM and 79.71% for word-only SVM. Mean retention was
+86.49% for MiniLM, 93.09% for character SVM, 92.46% for hybrid SVM and
+89.84% for word-only SVM.
+
+Paired seed-level comparisons found that MiniLM accuracy differed from
+word-only SVM in 8/9 conditions (mean +0.66 pp, mixed signs), from
+character-only SVM in 8/9 (mean -3.34 pp), and from hybrid SVM in 7/9
+(mean -3.25 pp), after Holm correction. Retention differences favoured the
+TF-IDF comparator in all nine conditions for each comparison. The separate
+5,000-permutation example-level sign-flip tests found significant accuracy
+differences in 3/9 MiniLM-versus-word, 8/9 MiniLM-versus-character and 7/9
+MiniLM-versus-hybrid conditions after Holm correction.
+
+The result indicates a clean-performance versus normalized-retention
+trade-off for this frozen encoder under the evaluated synthetic lexical
+corruptions. It does not establish a general ranking of transformer and
+classical architectures. The result is a frozen representation baseline,
+not a fine-tuned neural model. See
+`docs/MINILM_FROZEN_BASELINE_RESULTS.md`.
