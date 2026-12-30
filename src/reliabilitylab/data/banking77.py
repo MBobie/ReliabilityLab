@@ -1,8 +1,9 @@
 """BANKING77 dataset loaders."""
 
-from datasets import DatasetDict, load_dataset
+from datasets import DatasetDict
 
 from .base import IntentDataset
+from .hub import load_hub_dataset
 
 DATASET_NAME = "DeepPavlov/banking77"
 
@@ -14,7 +15,7 @@ def load_banking77() -> DatasetDict:
     original ReliabilityLab experiments.
     """
 
-    return load_dataset(
+    return load_hub_dataset(
         DATASET_NAME
     )
 
